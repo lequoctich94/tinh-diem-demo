@@ -1,0 +1,104 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng điểm đối kháng · CLB Vovinam Hoài Ân</title>
+<link rel="stylesheet" href="/bracket.css"><link rel="stylesheet" href="/rank.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;background:radial-gradient(ellipse at top,#232a44,#0b0e1c 70%);color:#fff;font-family:system-ui,"Segoe UI",sans-serif}
+header{text-align:center;padding:1.2vh 12px 0;font-weight:800;color:#fbbf24;font-size:clamp(15px,min(2.4vw,4vh),32px);letter-spacing:.5px;text-shadow:0 2px 12px #0008}
+header button{margin-left:10px;font-size:12px;border:1px solid #4b6cb7;background:#1e2a4a;color:#cbd5e1;border-radius:6px;padding:3px 8px;cursor:pointer;vertical-align:middle}
+#info{text-align:center;font-weight:700;color:#cbd5e1;font-size:clamp(12px,min(1.8vw,3vh),22px);min-height:1.4em;padding:.4vh 8px}.final{color:#fbbf24;font-weight:900}
+#stage{position:relative;min-height:0;min-width:0;display:flex;flex-direction:column}
+footer{text-align:center;padding:.8vh 8px 1.2vh;color:#94a3b8;font-weight:700;font-size:clamp(11px,min(1.4vw,2.4vh),18px)}
+/* trận đấu */
+#match{display:none;flex-direction:column;flex:1;min-height:0}
+#time{text-align:center;font-weight:900;font-size:min(15vw,19vh);line-height:1;letter-spacing:2px;text-shadow:0 4px 24px #0009;font-variant-numeric:tabular-nums}
+#phase{text-align:center;font-weight:800;letter-spacing:1.5px;font-size:clamp(14px,min(2.4vw,3.6vh),30px);margin:.6vh 0 1.4vh;color:#e2e8f0}
+.row{flex:1;min-height:0;display:flex;gap:2vw;padding:0 2vw 1vh}
+.box{flex:1;min-width:0;border-radius:2vmin;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 40px #0007,inset 0 1px 0 #fff3}
+.blue{background:linear-gradient(160deg,#1d6ff2,#0a4fc4)}.red{background:linear-gradient(160deg,#f2183a,#c70020)}
+.name{font-size:clamp(18px,min(4vw,6vh),60px);font-weight:800;text-align:center;padding:0 2vw;overflow-wrap:anywhere}
+.score{font-size:min(24vw,40vh);font-weight:900;line-height:1;text-shadow:0 6px 24px #0006}
+.win{outline:.8vmin solid #fbbf24;box-shadow:0 0 60px #fbbf2488}
+/* chờ / kết quả */
+#idle{display:none;flex:1;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:1.5vh;padding:0 5vw;font-size:clamp(18px,min(4vw,6vh),52px);color:#94a3b8}
+#idle .big{color:#fff;font-weight:900;font-size:1.7em}#idle .gold{color:#fbbf24;font-weight:900}#idle small{font-size:.55em;color:#cbd5e1}
+.btn{font:inherit;font-size:clamp(13px,min(1.8vw,3vh),20px);font-weight:700;border:0;border-radius:999px;padding:.6em 1.4em;background:#2563eb;color:#fff;cursor:pointer;box-shadow:0 4px 16px #0006}
+.btn.ghost{background:#ffffff1f}
+/* sơ đồ */
+#bk{display:none;flex:1;min-height:0;min-width:0;flex-direction:column;padding:0 2vw 1vh}
+#bkhead{text-align:center;color:#fbbf24;font-weight:900;font-size:clamp(18px,min(3vw,5vh),44px);display:flex;gap:2vw;justify-content:center;align-items:center;flex-wrap:wrap}
+#bkhead .champ{margin:0;padding:.2em .8em;font-size:.7em}
+#bkwrap{flex:1;min-height:0;min-width:0;overflow:hidden;display:flex}
+#bkin{transform-origin:center center;flex:none;margin:auto}
+#bkwrap.scroll{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+#hint{display:none;text-align:center;color:#94a3b8;font-size:12px}
+#bkin .cols{overflow:visible;padding:0;justify-content:center;gap:28px}#bkin .col{min-width:260px}#bkin .r{font-size:18px;padding:10px 14px}#bkin .col h3{font-size:18px}#bkin .h{font-size:12px}
+#perf{display:none;flex:1;min-height:0;min-width:0;flex-direction:column;align-items:center;justify-content:center;padding:0 4vw 1vh;overflow:auto}
+#perf .ec{width:100%}#perf .ek{font-size:clamp(16px,min(3.4vw,5.4vh),44px)}#perf .en{font-size:min(8vw,11vh);margin:.6vh 0}#perf .eu{font-size:min(3.4vw,5vh)}
+#perf .jc{font-size:min(5vw,8vh);padding:.4vh 1.6vw}#perf .et{font-size:min(18vw,27vh);margin-top:1vh;text-shadow:0 6px 30px #fbbf2455}#perf .em{font-size:clamp(11px,min(1.6vw,2.6vh),20px)}
+#perf .rkw{width:min(100%,1000px)}#perf .rk{font-size:min(3.2vw,4.4vh)}#perf .rkh{text-align:center;color:#fbbf24;font-weight:900;font-size:min(5vw,7vh);margin-bottom:1vh}
+#grid{display:none;flex:1;min-height:0;padding:1vh 2vw;gap:1.2vw;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));grid-auto-rows:minmax(0,1fr);overflow:auto}
+.gc{background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;display:flex;flex-direction:column;padding:1vh 1.2vw;min-height:0;gap:.4vh;overflow:hidden}
+.gc .gi{text-align:center;color:#cbd5e1;font-size:clamp(11px,1.5vw,18px)}.gc .gt{text-align:center;font-weight:900;font-size:clamp(24px,min(5vw,8vh),64px);line-height:1}.gc .gp{text-align:center;color:#fbbf24;font-weight:700;font-size:clamp(11px,1.5vw,18px)}
+.gc .gr{display:grid;grid-template-columns:1fr 1fr;gap:1vw;flex:1;min-height:0}.gc .gb{border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5vh .5vw;min-width:0}
+.gc .gb.b{background:linear-gradient(160deg,#1d6ff2,#0a4fc4)}.gc .gb.r{background:linear-gradient(160deg,#f2183a,#c70020)}.gc .gn{font-weight:800;text-align:center;overflow-wrap:anywhere;font-size:clamp(12px,min(2vw,3vh),26px)}.gc .gs{font-weight:900;line-height:1;font-size:clamp(30px,min(8vw,11vh),110px)}
+</style></head><body>
+<header>🥋 CLB VOVINAM HOÀI ÂN · <span id="ttl">BẢNG ĐIỂM</span> <button onclick="document.documentElement.requestFullscreen()">Toàn màn hình</button></header>
+<div id="info"></div>
+<div id="stage">
+ <div id="idle"></div>
+ <div id="grid"></div>
+ <div id="bk"><div id="bkhead"></div><div id="hint">↔ Vuốt ngang để xem hết sơ đồ</div><div id="bkwrap"><div id="bkin"></div></div></div>
+ <div id="perf"></div>
+ <div id="match"><div id="time">00:00</div><div id="phase"></div>
+  <div class="row"><div class="box blue" id="b"><div class="name" id="bn"></div><div class="score" id="bs">0</div></div>
+  <div class="box red" id="r"><div class="name" id="rn"></div><div class="score" id="rs">0</div></div></div></div>
+</div>
+<footer>Võ thuật là nền tảng – Võ đạo là hành trang</footer>
+<script src="/common.js"></script><script>
+const $=id=>document.getElementById(id);
+const esc=escH;
+let viewT=null; // sơ đồ do người xem tự bấm xem (chỉ trên máy này)
+const infoOf=c=>`${esc(c.tournament)}${c.content?' · '+esc(c.content):''} · ${c.matchNo?'Trận '+c.matchNo+' · ':''}<span class="${c.stage==='Chung kết'?'final':''}">${esc(c.stage)}</span>${c.weight?' · '+esc(c.weight):''}`;
+function fit(){const w=$('bkwrap'),i=$('bkin');i.style.transform='none';
+ const small=innerWidth<820; // điện thoại / màn hẹp: không thu nhỏ, cho cuộn ngang-dọc
+ w.classList.toggle('scroll',small);$('hint').style.display=small?'block':'none';
+ if(small)return;
+ const s=Math.min(w.clientWidth/i.scrollWidth,w.clientHeight/i.scrollHeight,1.6);i.style.transform=`scale(${s})`}
+function showBracket(t,canBack){
+ $('bkhead').innerHTML=`<span>${esc(titleOf(t))}${t.weight&&t.weight!==t.name?' · '+esc(t.weight):''}</span>`+(t.champion?`<span class="champ">🏆 Vô địch: ${esc(t.champion)}</span>`:'')+(canBack?`<button class="btn ghost" onclick="viewT=null;render()">← Quay lại</button>`:'');
+ $('bkin').innerHTML=bracketHTML(t);fit()}
+function gridHTML(v){return v.map(c=>`<a class="gc" href="/?m=${c.mid}" style="text-decoration:none;color:inherit"><div class="gi">${infoOf(c)}</div><div class="gt">${fmt(leftMs(c))}</div><div class="gp">${roundLabel(c)} · ${c.phase==='live'&&!c.running?'TẠM DỪNG':PHASE[c.phase]}</div><div class="gr"><div class="gb b"><div class="gn">${esc(c.blue)}</div><div class="gs">${c.sb}</div></div><div class="gb r"><div class="gn">${esc(c.red)}</div><div class="gs">${c.sr}</div></div></div></a>`).join('')}
+function render(){const c=state,vm=visMatches(),qm=+Q.get('m')||0;
+ const L=last&&(!qm||last.mid===qm)&&(!qG||(tournaments.find(t=>t.id===last.tid)||{}).giaiId===qG)?last:null;
+ const grid=!c&&vm.length>1;
+ if(c)viewT=null;
+ const vt=!c&&!grid&&viewT?tournaments.find(t=>t.id===viewT):null;
+ const scr=!c&&!grid&&!L&&!vt?screen:null, st=scr?tournaments.find(t=>t.id===scr.tid):null;
+ const bt=vt||(st&&scr.kind==='bracket'?st:null);
+ const pt=!bt&&st&&(scr.kind==='entry'||scr.kind==='ranking')?st:null;
+ $('ttl').textContent=c||bt||grid?'BẢNG ĐIỂM ĐỐI KHÁNG':pt?'BẢNG ĐIỂM '+(TYPE_TXT[pt.type]||'').toUpperCase():L?'BẢNG ĐIỂM ĐỐI KHÁNG':'BẢNG ĐIỂM';
+ $('info').innerHTML=grid?'':c?infoOf(c):(bt?'':pt?esc(titleOf(pt)):L?infoOf(L):'');
+ $('match').style.display=c?'flex':'none';
+ $('bk').style.display=bt?'flex':'none';
+ $('perf').style.display=pt?'flex':'none';
+ $('idle').style.display=!c&&!bt&&!pt&&!grid?'flex':'none';
+ $('grid').style.display=grid?'grid':'none';if(grid)$('grid').innerHTML=gridHTML(vm);
+ if(bt)showBracket(bt,!!vt);
+ if(pt){const e=scr.kind==='entry'?(pt.entries||[]).find(e=>e.id===scr.eid):null;
+  $('perf').innerHTML=e?entryHTML(pt,e):`<div class="rkw"><div class="rkh">BẢNG XẾP HẠNG</div>${rankingHTML(pt)}</div>`}
+ if(!c&&!bt&&!pt&&!grid){const l=L;
+  if(l){const w=l.winner==='hoa'?null:(l.winner==='blue'?l.blue:l.red),hasT=tournaments.some(t=>t.id===l.tid);
+   $('idle').innerHTML=`<div class="gold">${l.stage==='Chung kết'&&w?'🏆 VÔ ĐỊCH':'KẾT QUẢ TRẬN '+(l.matchNo||'')}</div><div class="big">${w?esc(w):'HÒA'}</div>
+    <div>${esc(l.blue)} ${l.sb} - ${l.sr} ${esc(l.red)}${l.extra?' (hiệp phụ)':''}</div><small>${esc(resultText(l))}</small>
+    ${hasT?`<button class="btn" onclick="viewT=${l.tid};render()">Xem sơ đồ giải</button>`:''}`}
+  else $('idle').innerHTML='Chưa có nội dung nào được chiếu.<small>Chờ admin chọn…</small>'}
+ if(!c)return;
+ $('time').textContent=fmt(leftMs(c));
+ $('phase').textContent=`${roundLabel(c)} · ${c.phase==='live'&&!c.running?'TẠM DỪNG':PHASE[c.phase]}`;
+ $('bn').textContent=c.blue;$('rn').textContent=c.red;$('bs').textContent=c.sb;$('rs').textContent=c.sr;
+ const done=c.phase==='locked'&&c.round===c.rounds;
+ $('b').classList.toggle('win',done&&c.sb>c.sr);$('r').classList.toggle('win',done&&c.sr>c.sb)}
+connect(render);setInterval(()=>(state||visMatches().length>1)&&render(),200);addEventListener('resize',()=>{$('bk').style.display==='flex'&&fit()});
+</script></body></html>

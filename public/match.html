@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chi tiết trận đấu</title>
+<style>body{margin:0;background:radial-gradient(ellipse at top,#232a44,#0b0e1c 60%) fixed;min-height:100vh;color:#fff;font-family:system-ui,sans-serif;padding:14px;max-width:700px;margin:auto}
+h2{color:#fbbf24;margin:8px 0}a{color:#93c5fd;text-decoration:none}.t{color:#94a3b8;font-size:13px}
+.hd{display:flex;gap:10px;margin:12px 0}.c{flex:1;border-radius:14px;padding:14px;text-align:center}.cb{background:#0b5fe0}.cr{background:#e8001f}
+.c .n{font-weight:800}.c .s{font-size:64px;font-weight:900;line-height:1.1}.win{outline:4px solid #fbbf24}
+table{width:100%;border-collapse:collapse;background:#1e2540;border-radius:12px;overflow:hidden;margin:8px 0}
+th,td{padding:9px;text-align:center;font-size:14px}th{background:#2a3358;color:#cbd5e1}tr+tr td{border-top:1px solid #2a3358}
+button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer}</style></head><body>
+<a href="/history">← Kết quả giải</a> · <a href="/">Bảng điểm</a><div id="m">Đang tải…</div>
+<script>
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function share(){const u=location.href;navigator.share?navigator.share({title:document.title,url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>alert('Đã chép link'),()=>prompt('Chép link:',u))}
+fetch('/api/match'+location.search).then(r=>r.ok?r.json():null).then(m=>{
+ const el=document.getElementById('m');if(!m){el.textContent='Không tìm thấy trận.';return}
+ document.title=m.blue+' vs '+m.red;
+ const rs={};(m.log||[]).forEach(e=>{const x=rs[e.round]=rs[e.round]||{blue:0,red:0};x[e.side]+=e.delta});
+ const rows=Object.keys(rs).sort((a,b)=>a-b).map(k=>`<tr><td>Hiệp ${k}</td><td>${rs[k].blue}</td><td>${rs[k].red}</td></tr>`).join('');
+ el.innerHTML=`<h2>CLB VOVINAM HOÀI ÂN</h2><div style="color:#fbbf24;font-weight:700">${esc(m.tournament||'')}${m.content?' · '+esc(m.content):''}${m.matchNo?' · Trận '+m.matchNo:''}${m.stage?' · '+esc(m.stage):''}${m.weight?' · '+esc(m.weight):''}</div><div class="t">${new Date(m.at).toLocaleString('vi-VN')} · ${m.rounds} hiệp</div>
+ <div class="hd"><div class="c cb ${m.winner==='blue'?'win':''}"><div class="n">${esc(m.blue)}</div><div class="s">${m.sb}</div></div>
+ <div class="c cr ${m.winner==='red'?'win':''}"><div class="n">${esc(m.red)}</div><div class="s">${m.sr}</div></div></div>
+ <div>${m.winner==='hoa'?'Kết quả: <b>Hòa</b>':'Thắng: <b>'+esc(m.winner==='blue'?m.blue:m.red)+'</b> · Thua: '+esc(m.winner==='blue'?m.red:m.blue)}${m.extra?' · có hiệp phụ':''}${m.tiebreak?' · xử thắng':''}</div>
+ <h3>Điểm theo hiệp</h3><table><tr><th>Hiệp</th><th>${esc(m.blue)}</th><th>${esc(m.red)}</th></tr>${rows||'<tr><td colspan=3>Không có</td></tr>'}</table>
+ <h3>Diễn biến</h3><table><tr><th>Giờ</th><th>Hiệp</th><th>Góc</th><th>Điểm</th></tr>${(m.log||[]).map(e=>`<tr><td>${new Date(e.t).toLocaleTimeString('vi-VN')}</td><td>${e.round}</td><td>${e.side==='blue'?'Xanh':'Đỏ'}</td><td>${e.delta>0?'+':''}${e.delta}${e.seats?' <small class="t">(GK '+e.seats.join(',')+')</small>':''}</td></tr>`).join('')}</table>
+ ${m.press&&m.press.length?`<h3>Lượt bấm của giám khảo</h3><div class="t">Cần ${m.jcfg?m.jcfg.need:'?'}/${m.jcfg?m.jcfg.n:'?'} giám khảo cùng góc trong ${m.jcfg?m.jcfg.win/1000:'?'} giây</div><table><tr><th>Giờ</th><th>Hiệp</th><th>GK</th><th>Góc</th><th>Điểm</th></tr>${m.press.map(e=>`<tr><td>${new Date(e.t).toLocaleTimeString('vi-VN')}</td><td>${e.round}</td><td>${e.seat}</td><td>${e.side==='blue'?'Xanh':'Đỏ'}</td><td>${e.pts>0?"+":""}${e.pts}</td></tr>`).join('')}</table>`:''}
+ <button onclick="share()">Chia sẻ trận này</button>`});
+</script></body></html>

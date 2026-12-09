@@ -1,0 +1,232 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Admin · CLB Vovinam Hoài Ân</title>
+<link rel="stylesheet" href="/rank.css">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:radial-gradient(ellipse at top,#232a44,#0b0e1c 60%) fixed;min-height:100vh;color:#fff;font-family:system-ui,sans-serif;padding:12px;max-width:640px;margin:auto}
+h2{margin:6px 0;color:#fbbf24;text-align:center;font-size:18px}h3{margin:14px 0 4px;font-size:15px;color:#cbd5e1}
+input,button,select,textarea{font:inherit;border-radius:12px;border:0;padding:12px}button{box-shadow:0 2px 8px #0005}input,select,textarea{width:100%;margin:5px 0;background:#1e2540;color:#fff}
+label{font-size:13px;color:#94a3b8}.g{display:flex;gap:8px}.g>*{flex:1}
+button{background:#334;color:#fff;font-weight:700;cursor:pointer}button:active{opacity:.7}
+.go{background:#16a34a}.stop{background:#d97706}.bad{background:#b91c1c}.main{background:#2563eb}
+#time{text-align:center;font-size:64px;font-weight:900}#ph{text-align:center;font-weight:700;color:#cbd5e1;margin-bottom:8px}
+.side{border-radius:14px;padding:10px;margin:8px 0;text-align:center}.sb{background:#0b5fe0}.sr{background:#e8001f}
+.side .n{font-weight:800;font-size:18px}.side .s{font-size:80px;font-weight:900;line-height:1.1}
+.side button{background:rgba(255,255,255,.25);font-size:24px;padding:16px 0}
+.hide{display:none}a{color:#93c5fd}
+.card{background:#1e2540;border-radius:12px;padding:12px;margin:8px 0;border:1px solid #2a3358}.card b{color:#fbbf24}
+.m{display:flex;align-items:center;gap:8px;background:#1e2540;border-radius:10px;padding:8px 10px;margin:5px 0;font-size:14px}
+.m .t{flex:1}.m .w{color:#4ade80;font-weight:800}.m button{padding:9px 14px;flex:none}.dim{color:#64748b}
+.champ{background:#3a3010;border:1px solid #fbbf24;border-radius:10px;padding:10px;text-align:center;color:#fde68a;font-weight:800}
+summary{cursor:pointer;color:#94a3b8;margin:12px 0}
+.brand{text-align:center;color:#fbbf24;font-weight:800;letter-spacing:.5px;margin:2px 0 6px}.note{background:#14301f;border:1px solid #166534;color:#bbf7d0;border-radius:12px;padding:10px;margin:8px 0;text-align:center}
+.tag{display:inline-block;background:#ffffff18;border-radius:999px;padding:2px 9px;font-size:12px;color:#cbd5e1;margin-right:4px}
+.sm{padding:9px 12px;font-size:14px}.jg{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px;margin:8px 0}.jg input{text-align:center;font-size:18px;margin:0;border:1px solid #3a4470}
+.pt{font-size:22px;font-weight:900;color:#fbbf24}.row{display:flex;align-items:center;gap:8px}.row>.t{flex:1;min-width:0}
+</style></head><body>
+<div class="brand">🥋 CLB VOVINAM HOÀI ÂN</div>
+<div id="bar" class="g hide" style="margin-bottom:6px"><button onclick="goHome()">🏠 Trang chủ admin</button><button onclick="location.href='/history'">📜 Kết quả các giải</button></div>
+<div id="runs"></div>
+<div id="pin" class="hide"><h2>Nhập PIN admin</h2><input id="pinI" type="password" inputmode="numeric"><button class="main" style="width:100%" onclick="savePin()">Vào</button></div>
+
+<!-- Trang chủ: danh sách giải -->
+<div id="home" class="hide"><h2>Các giải đấu</h2>
+<div id="glist"></div>
+<h3>Tạo giải mới</h3>
+<div class="card"><label>Tên giải</label><input id="gname" placeholder="VD: Giải Vovinam Hoài Ân 2026">
+<button class="go" style="width:100%" onclick="createG()">TẠO GIẢI</button>
+<div class="dim" style="font-size:12px;margin-top:6px">Tạo giải xong sẽ thêm các nội dung: đối kháng, quyền, võ nhạc…</div></div>
+<details><summary>Trận giao hữu nhanh (không theo giải)</summary>
+<input id="sbn" placeholder="Góc xanh"><input id="srn" placeholder="Góc đỏ">
+<div class="g"><input id="rounds" type="number" value="3"><input id="sec" type="number" value="90"></div>
+<button class="go" style="width:100%" onclick="send({type:'new',tournament:'Giao hữu',stage:'Giao hữu',blue:sbn.value||'Góc xanh',red:srn.value||'Góc đỏ',rounds:rounds.value,roundSec:sec.value})">BẮT ĐẦU</button></details>
+</div>
+
+<!-- Trong 1 giải: các nội dung + thêm nội dung -->
+<div id="gview" class="hide"><button onclick="selGiai(null)">← Danh sách giải</button>
+<h2 id="g_name"></h2><div id="g_contents"></div>
+<h3>Thêm nội dung vào giải</h3>
+<div class="card">
+<label>Loại nội dung</label><select id="ctype" onchange="ctypeChange()"><option value="doikhang">Đối kháng (sơ đồ loại trực tiếp)</option><option value="quyen">Quyền (giám khảo chấm điểm)</option><option value="vonhac">Võ nhạc (giám khảo chấm điểm)</option></select>
+<label>Tên nội dung</label><input id="cname" placeholder="VD: Đối kháng 54kg nam">
+<div id="f_dk">
+<div class="g"><div><label>Số hiệp</label><input id="crounds" type="number" value="3"></div><div><label>Giây / hiệp</label><input id="csec" type="number" value="90"></div></div>
+<label>Danh sách võ sinh — mỗi dòng 1 người, 2 dòng liền nhau là 1 cặp</label>
+<textarea id="cfighters" rows="7" placeholder="Nguyễn Văn A&#10;Trần Văn B&#10;Lê Văn C&#10;Phạm Văn D"></textarea>
+<div id="f_j"><label style="margin-top:10px;display:block;font-weight:800">Cấu hình giám khảo bấm điểm trên điện thoại</label><div class="g"><div><label>Số giám khảo</label><select id="cjn"><option value="5" selected>5 (cần 3 đồng ý)</option><option value="3">3 (cần 2 đồng ý)</option></select></div>
+<div><label>Khung thời gian gộp</label><select id="cjwin"><option value="1">1 giây</option><option value="2">2 giây</option><option value="3" selected>3 giây</option><option value="4">4 giây</option><option value="5">5 giây</option><option value="10">10 giây (test)</option><option value="15">15 giây (test)</option><option value="20">20 giây (test)</option><option value="30">30 giây (test)</option><option value="60">60 giây (test)</option></select></div></div>
+<label>Khi các giám khảo bấm số điểm khác nhau</label><select id="cjrule"><option value="same">Phải cùng số điểm mới tính</option><option value="side">Cùng góc là đủ, lấy số điểm nhiều giám khảo chọn nhất</option></select>
+<div class="dim" style="font-size:12px;margin-bottom:6px">Giám khảo mở <b>/gk</b>, nhập PIN 8888 và chọn trận. Trận chỉ hiện cho giám khảo khi bạn bấm <b>📣 Sắp diễn ra</b>.</div></div>
+<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cshuffle" style="width:auto;margin:0"> Bốc thăm ngẫu nhiên</label>
+</div>
+<div id="f_pf" class="hide">
+<label id="lbEntries">Danh sách thí sinh theo thứ tự thi — mỗi dòng: Tên - Câu lạc bộ (câu lạc bộ có thể bỏ trống)</label>
+<textarea id="centries" rows="7" placeholder="Nguyễn Văn A - CLB Hoài Ân&#10;Trần Văn B - CLB Tam Quan&#10;Lê Văn C"></textarea>
+<div class="g"><div><label>Số giám khảo</label><select id="cjudges"><option>3</option><option selected>5</option><option>7</option><option>9</option></select></div>
+<div><label>Thang điểm tối đa</label><select id="cmax"><option selected>10</option><option>20</option><option>100</option></select></div></div>
+<label>Cách tính điểm</label><select id="cmethod"><option value="trim">Bỏ điểm cao nhất và thấp nhất, cộng các điểm còn lại</option><option value="sum">Cộng tổng điểm các giám khảo</option><option value="avg">Trung bình điểm các giám khảo</option></select>
+</div>
+<button class="go" style="width:100%;margin-top:8px;font-size:17px" onclick="addContent()">LƯU NỘI DUNG</button>
+</div></div>
+
+<!-- Nội dung đối kháng -->
+<div id="tview" class="hide"><button onclick="selT(null)">← Về giải</button>
+<h2 id="tv_name"></h2><div id="tv_note"></div><div id="tv_cfg" class="card"></div><div id="tv_champ"></div><div id="tv_body"></div>
+<div class="g"><button class="main" id="bShare" onclick="shareT()">Chiếu sơ đồ lên màn hình</button><button onclick="copyLink('/bracket?id='+sel)">Chép link</button></div>
+<p class="dim" id="shNote" style="text-align:center;font-size:13px"></p></div>
+
+<!-- Nội dung quyền / võ nhạc -->
+<div id="pview" class="hide"><button onclick="selT(null)">← Về giải</button>
+<h2 id="pv_name"></h2><div class="dim" id="pv_cfg" style="text-align:center;font-size:13px"></div>
+<div class="g" style="margin:8px 0"><button id="bRank" onclick="toggleShow('ranking')"></button><button onclick="copyLink('/bracket?id='+sel)">Chép link</button></div>
+<div id="pv_body"></div>
+<h3>Bảng xếp hạng</h3><div id="pv_rank"></div></div>
+
+<!-- Đang đấu (đối kháng) -->
+<div id="live" class="hide"><button onclick="setMid(null);render()">← Các trận đang chạy / về giải</button>
+<div class="dim" style="text-align:center;font-size:12px;margin:4px 0">Link màn hình khán giả trận này: <a href="#" id="liveLink" onclick="copyLink('/?m='+selMid);return false">chép link</a></div>
+<div id="info" style="text-align:center;color:#fbbf24;font-weight:700"></div><div id="time">00:00</div><div id="ph"></div>
+<div class="side sb"><div class="n" id="bn"></div><div class="s" id="bs">0</div><div class="g"><button onclick="sc('blue',-1)">−1</button><button onclick="sc('blue',1)">+1</button><button onclick="sc('blue',2)">+2</button><button onclick="sc('blue',3)">+3</button></div></div>
+<div class="side sr"><div class="n" id="rn"></div><div class="s" id="rs">0</div><div class="g"><button onclick="sc('red',-1)">−1</button><button onclick="sc('red',1)">+1</button><button onclick="sc('red',2)">+2</button><button onclick="sc('red',3)">+3</button></div></div>
+<div id="jp" class="card hide"></div>
+<div class="g" style="margin:8px 0"><button class="go" onclick="send({type:'start'})">▶ Bắt đầu</button><button class="stop" onclick="send({type:'pause'})">⏸ Tạm dừng</button><button class="bad" onclick="if(confirm('Chốt hiệp?'))send({type:'lock'})">Chốt hiệp</button></div>
+<div class="g"><button id="bNext" onclick="send({type:'next'})">Hiệp kế ▶▶</button><button onclick="if(confirm('Reset đồng hồ hiệp?'))send({type:'reset'})">Reset giờ</button></div>
+<div id="tie" class="card hide"><b>Hoà điểm!</b><div class="g" style="margin:8px 0"><button class="go" onclick="send({type:'extra'});$('tie').classList.add('hide')">⏱ Cho hiệp phụ</button><button id="bDraw" class="stop" onclick="finish(null,true)">Ghi nhận Hòa</button></div>
+<div class="dim" style="font-size:13px">Hoặc xử thắng:</div><div class="g" style="margin-top:6px"><button class="main" id="tieB" onclick="finish('blue')"></button><button class="bad" id="tieR" onclick="finish('red')"></button></div></div>
+<div class="g" style="margin-top:8px"><button class="main" onclick="finish()">✔ KẾT THÚC &amp; LƯU</button><button class="bad" onclick="if(confirm('Huỷ trận, không lưu?'))send({type:'cancel'})">Huỷ trận</button></div>
+</div>
+<script src="/common.js"></script><script>
+const $=id=>document.getElementById(id);
+const store=(k,v)=>{v?localStorage[k]=v:localStorage.removeItem(k)};
+let pin=localStorage.pin||'',sel=+localStorage.sel||null,selG=+localStorage.selG||null,scoring=null,first=true;autoOne=false;
+const esc=escH;
+function goHome(){sel=null;selG=null;store('sel',null);store('selG',null);scoring=null;setMid(null);render();scrollTo(0,0)}
+function selGiai(id){selG=id;sel=null;scoring=null;store('selG',id);store('sel',null);render();scrollTo(0,0)}
+function selT(id){sel=id;scoring=null;if(id){const t=tournaments.find(x=>x.id===id);if(t){selG=t.giaiId;store('selG',selG)}}store('sel',id);render();scrollTo(0,0)}
+async function checkPin(p){try{return (await fetch('/api/check',{method:'POST',headers:{'x-pin':p}})).ok}catch{return false}}
+async function savePin(){const p=$('pinI').value.trim();if(!p)return;
+ if(!(await checkPin(p))){alert('PIN sai, không thể vào admin');$('pinI').value='';$('pinI').focus();return}
+ pin=p;localStorage.pin=pin;render()}
+$('pinI').addEventListener('keydown',e=>{if(e.key==='Enter')savePin()});
+if(pin)checkPin(pin).then(ok=>{if(!ok){localStorage.pin=pin='';render()}});
+async function send(a){if(a.mid==null&&selMid)a.mid=selMid;const r=await fetch('/api/action',{method:'POST',headers:{'x-pin':pin},body:JSON.stringify(a)});
+ const t=await r.text();
+ if(r.status===401){localStorage.pin=pin='';alert('PIN sai');render()}
+ else if((a.type==='play'||a.type==='new')&&r.ok){const m=+r.headers.get('x-mid');if(m){selMid=m;state=pick();render();scrollTo(0,0)}}
+ else if(r.status===409&&t!=='HOA')alert(t);
+ return t}
+function copyLink(u){u=location.origin+u;
+ if(navigator.share)navigator.share({title:'CLB Vovinam Hoài Ân',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>alert('Đã chép link: '+u),()=>prompt('Chép link:',u))}
+async function finish(w,draw){const t=await send({type:'finish',winner:w||undefined,draw:draw||undefined});if(t==='HOA'){$('tie').classList.remove('hide');$('bDraw').style.display=state&&state.tid?'none':'';$('tieB').textContent=state.blue+' thắng';$('tieR').textContent=state.red+' thắng'}else $('tie').classList.add('hide')}
+function sc(side,d){send({type:'score',side,delta:d});navigator.vibrate&&navigator.vibrate(20)}
+const isRun=(tid,m)=>matches.some(x=>x.tid===tid&&x.lv===m.lv&&x.mi===m.i);
+const isOn=(kind,tid,eid)=>!!screen&&screen.kind===kind&&screen.tid===tid&&(eid==null||screen.eid===eid);
+
+/* ---- Giải ---- */
+async function createG(){const r=await send({type:'newGiai',name:gname.value});if(r==='ok'){gname.value='';setTimeout(()=>{if(giai[0])selGiai(giai[0].id)},400)}}
+const ENTRY_HELP={quyen:['Danh sách thí sinh theo thứ tự thi — mỗi dòng: Tên - Câu lạc bộ (câu lạc bộ có thể bỏ trống)','Nguyễn Văn A - CLB Hoài Ân\nTrần Văn B - CLB Tam Quan\nLê Văn C'],
+ vonhac:['Danh sách đội theo thứ tự thi — mỗi dòng: Tên đội - Câu lạc bộ - Đội trưởng','Đội 1 - CLB Hoài Ân - Nguyễn Văn A\nĐội 2 - CLB Hoài Ân - Trần Văn B\nĐội 1 - CLB Tam Quan - Lê Văn C']};
+function ctypeChange(){const pf=ctype.value!=='doikhang';const h=ENTRY_HELP[ctype.value];if(h){$('lbEntries').textContent=h[0];centries.placeholder=h[1]}$('f_dk').classList.toggle('hide',pf);$('f_pf').classList.toggle('hide',!pf);
+ cname.placeholder=ctype.value==='doikhang'?'VD: Đối kháng 54kg nam':ctype.value==='quyen'?'VD: Long Hổ quyền':'VD: Võ nhạc đồng đội'}
+async function addContent(){const ty=ctype.value,a={type:'newContent',gid:selG,ctype:ty,name:cname.value};
+ if(ty==='doikhang')Object.assign(a,{rounds:crounds.value,roundSec:csec.value,fighters:cfighters.value,shuffle:cshuffle.checked,jn:cjn.value,jwin:cjwin.value,jrule:cjrule.value});
+ else Object.assign(a,{entries:centries.value,judges:cjudges.value,maxScore:cmax.value,method:cmethod.value});
+ const r=await send(a);if(r==='ok'){cname.value='';cfighters.value='';centries.value='';scrollTo(0,0)}}
+function renderHome(){$('glist').innerHTML=giai.length?giai.map(g=>{
+ const cs=tournaments.filter(t=>t.giaiId===g.id);
+ return `<div class="card"><b>${esc(g.name)}</b><div style="margin-top:4px">${cs.length?cs.map(t=>`<span class="tag">${esc(TYPE_TXT[t.type]||'')}: ${esc(t.name)}</span>`).join(''):'<span class="dim">Chưa có nội dung</span>'}</div>
+ <div class="g" style="margin-top:8px"><button class="main" onclick="selGiai(${g.id})">Mở giải</button><button class="bad" onclick="if(confirm('Xoá giải này cùng tất cả nội dung và kết quả?'))send({type:'delGiai',gid:${g.id}})">Xoá</button></div></div>`}).join(''):'<p class="dim" style="text-align:center">Chưa có giải nào. Tạo giải ở bên dưới.</p>'}
+function renderG(g){$('g_name').textContent=g.name;
+ const cs=tournaments.filter(t=>t.giaiId===g.id);
+ $('g_contents').innerHTML=cs.length?cs.map(t=>{
+  let sum;
+  if(t.type==='doikhang'){const all=t.levels.flat().filter(m=>!m.bye),done=all.filter(m=>m.winner).length;sum=`${done}/${all.length} trận${t.champion?' · 🏆 '+esc(t.champion):''}`}
+  else{const n=(t.entries||[]).length,d=t.entries.filter(e=>e.total!=null).length;sum=`${d}/${n} ${t.type==='vonhac'?'đội':'thí sinh'} đã chấm · ${t.judges} giám khảo`}
+  return `<div class="card"><span class="tag">${esc(TYPE_TXT[t.type]||'')}</span><b>${esc(t.name)}</b><div class="dim">${sum}</div>
+  <div class="g" style="margin-top:8px"><button class="main" onclick="selT(${t.id})">Mở</button><button class="bad" onclick="if(confirm('Xoá nội dung này cùng kết quả?'))send({type:'delTournament',tid:${t.id}})">Xoá</button></div></div>`}).join(''):'<p class="dim" style="text-align:center">Giải chưa có nội dung. Thêm bên dưới.</p>'}
+
+/* ---- Đối kháng ---- */
+function shareT(){const t=tournaments.find(t=>t.id===sel);if(!t)return;send(isOn('bracket',t.id)?{type:'hide'}:{type:'show',kind:'bracket',tid:t.id})}
+function cfgSave(){send({type:'setScoring',tid:sel,jn:$('xn').value,jwin:$('xw').value,jrule:$('xr').value})}
+function renderCfg(t){const k=[t.id,t.jn,t.jwin,t.jrule].join(':'),e=$('tv_cfg');if(e.dataset.k===k)return;e.dataset.k=k;
+ const o=(v,txt,cur)=>`<option value="${v}"${String(cur)===String(v)?' selected':''}>${txt}</option>`;
+ e.innerHTML=`<b>Cấu hình giám khảo bấm điểm</b>
+ <div id="xj"><div class="g"><div><label>Số giám khảo</label><select id="xn">${o(5,'5 (cần 3 đồng ý)',t.jn||5)}${o(3,'3 (cần 2 đồng ý)',t.jn||5)}</select></div>
+ <div><label>Khung gộp</label><select id="xw">${[1,2,3,4,5,10,15,20,30,60].map(n=>o(n,n+' giây'+(n>=10?' (test)':''),t.jwin||3)).join('')}</select></div></div>
+ <label>Khi bấm số điểm khác nhau</label><select id="xr">${o('same','Phải cùng số điểm mới tính',t.jrule||'same')}${o('side','Cùng góc là đủ, lấy số nhiều nhất',t.jrule||'same')}</select></div>
+ <button class="main" style="width:100%;margin-top:8px" onclick="cfgSave()">Lưu cấu hình</button>
+ <div class="dim" style="font-size:12px;margin-top:4px">Áp dụng ngay cho cả trận đang chạy. Bấm 📣 Sắp diễn ra ở trận nào thì giám khảo mới thấy trận đó trên /gk.</div>`}
+function renderT(t){renderCfg(t);const pre=isPrelim(t),on=isOn('bracket',t.id);
+ $('tv_note').innerHTML=last?`<div class="note">Bảng điểm khán giả đang hiện kết quả trận vừa xong.<div class="g" style="margin-top:8px"><button onclick="send({type:'clearLast'})">← Quay lại màn chờ</button>${t.champion?`<button class="main" onclick="send({type:'show',kind:'bracket',tid:${t.id}})">Chiếu sơ đồ</button>`:''}</div></div>`:(t.champion?`<div class="note">Nội dung đã kết thúc 🎉<div class="g" style="margin-top:8px"><button onclick="selT(null)">← Quay lại giải</button></div></div>`:'');
+ $('bShare').textContent=on?'✔ Đang chiếu — Tắt':'Chiếu sơ đồ lên màn hình';$('bShare').className=on?'bad':'main';
+ $('shNote').textContent=on?'Màn hình khán giả đang hiện sơ đồ này.':'Bấm để hiện sơ đồ lên màn hình khán giả.';$('tv_name').textContent=titleOf(t);
+ $('tv_champ').innerHTML=t.champion?`<div class="champ">🏆 Vô địch: ${esc(t.champion)}</div>`:'';
+ $('tv_body').innerHTML=t.levels.map((lv,li)=>`<h3>${stageName(li,t.L,pre)}</h3>`+lv.filter(m=>!(pre&&m.bye)).map(m=>{
+  const bn=m.blue?esc(m.blue):'<span class="dim">(chờ)</span>',rn=m.bye?'<span class="dim">miễn đấu</span>':m.red?esc(m.red):'<span class="dim">(chờ)</span>';
+  const ready=m.blue&&m.red&&!m.winner&&!m.bye;
+  const res=m.winner&&!m.bye?` <span class="w">${m.sb}-${m.sr}</span>`:'';
+  return `<div class="m"><div class="t">${m.n?'Trận '+m.n+': ':''}<span class="${m.winner==='blue'?'w':''}">${bn}</span> vs <span class="${m.winner==='red'?'w':''}">${rn}</span>${res}</div>`+
+   (ready?(isRun(t.id,m)?'<span class="tag">đang diễn ra</span>':`<button class="${m.soon?'bad':'main'} sm" onclick="send({type:'soon',tid:${t.id},lv:${m.lv},i:${m.i}})">${m.soon?'✔ Sắp diễn ra — bỏ':'📣 Sắp diễn ra'}</button> <button class="go sm" onclick="send({type:'play',tid:${t.id},lv:${m.lv},i:${m.i}})">Đấu</button>`):m.winner&&!m.bye?'<span class="w">✔</span>':'')+`</div>`}).join('')).join('')}
+
+/* ---- Quyền / Võ nhạc ---- */
+function toggleShow(kind,eid){const t=tournaments.find(t=>t.id===sel);if(!t)return;send(isOn(kind,t.id,kind==='entry'?eid:null)?{type:'hide'}:{type:'show',kind,tid:t.id,eid})}
+function openScore(eid){scoring=scoring===eid?null:eid;render()}
+function readScores(t){return Array.from({length:t.judges},(_,i)=>{const v=$('j'+i).value.replace(',','.');return v===''?NaN:+v})}
+function prevScore(){const t=tournaments.find(t=>t.id===sel);if(!t)return;const s=readScores(t),ok=s.every(x=>isFinite(x)&&x>=0&&x<=t.maxScore);
+ $('prev').textContent=ok?'Tổng: '+calcTotal(t.method,s):'Nhập đủ '+t.judges+' điểm (0–'+t.maxScore+')'}
+async function saveScore(eid,show){const t=tournaments.find(t=>t.id===sel);if(!t)return;const s=readScores(t);
+ const r=await send({type:'scoreEntry',tid:t.id,eid,scores:s});if(r!=='ok')return;
+ scoring=null;if(show)await send({type:'show',kind:'entry',tid:t.id,eid});else render()}
+function renderP(t){
+ $('pv_name').textContent=titleOf(t);
+ $('pv_cfg').textContent=`${TYPE_TXT[t.type]} · ${t.judges} giám khảo · thang ${t.maxScore} · ${METHOD_TXT[t.method]}`;
+ const onR=isOn('ranking',t.id);$('bRank').textContent=onR?'✔ Đang chiếu bảng xếp hạng — Tắt':'Chiếu bảng xếp hạng';$('bRank').className=onR?'bad':'main';
+ $('pv_rank').innerHTML=rankingHTML(t);
+ if(document.activeElement&&document.activeElement.tagName==='INPUT'&&$('pv_body').contains(document.activeElement))return; // đang nhập điểm: không vẽ lại
+ $('pv_body').innerHTML=t.entries.map((e,i)=>{
+  const on=isOn('entry',t.id,e.id),open=scoring===e.id;
+  return `<div class="card"><div class="row"><div class="t"><b>${i+1}. ${esc(e.name)}</b><div class="dim">${esc(subOf(e))}</div></div>
+   <div class="pt">${e.total!=null?e.total:'<span class="dim" style="font-size:13px;font-weight:600">chưa chấm</span>'}</div></div>
+   ${e.scores&&!open?`<div class="dim" style="font-size:13px;margin-top:4px">GK: ${e.scores.join(' · ')}</div>`:''}
+   <div class="g" style="margin-top:8px"><button class="main sm" onclick="openScore(${e.id})">${open?'Đóng':e.total!=null?'Sửa điểm':'Chấm điểm'}</button>
+   <button class="${on?'bad':'go'} sm" onclick="toggleShow('entry',${e.id})">${on?'✔ Đang chiếu — Tắt':'Chiếu'}</button>
+   <button class="sm" onclick="copyLink('/bracket?id=${t.id}&e=${e.id}')">🔗</button></div>
+   <div class="g" style="margin-top:6px"><button class="${e.soon?'bad':'main'} sm" onclick="send({type:'soon',tid:${t.id},eid:${e.id}})">${e.soon?'✔ Sắp diễn ra — bỏ':'📣 Sắp diễn ra (giám khảo chấm)'}</button></div>
+   ${e.jseats&&e.jseats.length?`<div class="dim" style="font-size:13px;margin-top:4px">GK đã nộp điểm: ${e.jseats.sort((a,b)=>a-b).join(', ')} (${e.jseats.length}/${t.judges})</div>`:''}
+   ${open?`<div class="jg">${Array.from({length:t.judges},(_,k)=>`<div><label style="font-size:11px">GK${k+1}</label><input id="j${k}" type="number" inputmode="decimal" step="0.1" min="0" max="${t.maxScore}" value="${e.scores?e.scores[k]:''}" oninput="prevScore()"></div>`).join('')}</div>
+   <div id="prev" class="pt" style="text-align:center;font-size:16px">Nhập đủ ${t.judges} điểm (0–${t.maxScore})</div>
+   <div class="g" style="margin-top:8px"><button class="go sm" onclick="saveScore(${e.id},false)">Lưu điểm</button><button class="main sm" onclick="saveScore(${e.id},true)">Lưu &amp; chiếu</button>${e.total!=null?`<button class="bad sm" onclick="if(confirm('Xoá điểm của thí sinh này?')){scoring=null;send({type:'resetEntry',tid:${t.id},eid:${e.id}})}">Xoá điểm</button>`:''}</div>`:''}
+  </div>`}).join('')}
+
+function renderJudges(c){const jp=$('jp');
+ if(!c.jcfg){jp.classList.add('hide');return}
+ jp.classList.remove('hide');
+ const cfg=c.jcfg,now=Date.now()+offset,v=c.votes||[];
+ const chips=Array.from({length:cfg.n},(_,i)=>{const x=v.filter(q=>q.seat===i+1&&now-q.t<=cfg.win).sort((a,b)=>b.t-a.t)[0];
+  return x?`<span class="tag" style="background:${x.side==='blue'?'#0b5fe0':'#c70020'};color:#fff;font-weight:700">GK${i+1} ${x.pts>0?'+':''}${x.pts}</span>`:`<span class="tag">GK${i+1} –</span>`}).join('');
+ const ev=(c.log||[]).filter(e=>e.by==='judges').slice(-3).reverse().map(e=>`<div style="font-size:13px"><span style="color:${e.side==='blue'?'#60a5fa':'#f87171'}">✔ ${e.side==='blue'?'Xanh':'Đỏ'} ${e.delta>0?'+':''}${e.delta}</span> <span class="dim">(GK ${e.seats.join(', ')})</span></div>`).join('');
+ jp.innerHTML=`<div class="dim" style="font-size:12px;margin-bottom:4px">Giám khảo: cần ${cfg.need}/${cfg.n} bấm ${cfg.rule==='same'?'cùng góc và cùng điểm':'cùng góc'} trong ${cfg.win/1000} giây</div><div>${chips}</div>${ev?'<div style="margin-top:6px">'+ev+'</div>':''}`}
+function runsHTML(){return matches.length?`<div class="note" style="margin-bottom:8px"><b>Đang diễn ra (${matches.length} trận)</b>`+matches.map(m=>`<div class="card" style="margin:6px 0 0"><div class="dim" style="font-size:12px">${esc(m.tournament)}${m.content?' · '+esc(m.content):''} · ${esc(m.stage)}${m.matchNo?' · Trận '+m.matchNo:''}</div><div><b>${esc(m.blue)}</b> <span class="w">${m.sb} — ${m.sr}</span> <b>${esc(m.red)}</b></div><div class="dim" style="font-size:12px">${m.running?'🔴 '+fmt(leftMs(m)):PHASE[m.phase]} · ${roundLabel(m)}</div><div class="g" style="margin-top:6px"><button class="main sm" onclick="setMid(${m.mid});render();scrollTo(0,0)">Điều khiển</button><button class="sm" onclick="copyLink('/?m=${m.mid}')">🔗 Link bảng điểm</button></div></div>`).join('')+'</div>':''}
+let runsH='';function renderRuns(){const h=pin&&!state?runsHTML():'';if(h!==runsH){runsH=h;$('runs').innerHTML=h}}
+function render(){if(selMid&&!matches.find(m=>m.mid===selMid)){selMid=null;state=pick()}const c=state;
+ $('pin').classList.toggle('hide',!!pin);
+ let t=tournaments.find(x=>x.id===sel);if(sel&&!t&&tournaments.length)sel=null;
+ if(t&&t.giaiId!==selG){selG=t.giaiId;store('selG',selG)}
+ const g=giai.find(x=>x.id===selG);
+ const live=!!pin&&!!c;
+ $('bar').classList.toggle('hide',!pin);
+ const vt=!live&&pin&&t&&t.type==='doikhang',vp=!live&&pin&&t&&t.type!=='doikhang',vg=!live&&pin&&!t&&!!g,vh=!live&&pin&&!t&&!g;
+ $('tview').classList.toggle('hide',!vt);$('pview').classList.toggle('hide',!vp);$('gview').classList.toggle('hide',!vg);$('home').classList.toggle('hide',!vh);$('live').classList.toggle('hide',!live);
+ renderRuns();
+ if(!pin)return;
+ if(!live){if(vt)renderT(t);else if(vp)renderP(t);else if(vg)renderG(g);else renderHome();return}
+ $('info').textContent=`${c.tournament}${c.content?' · '+c.content:''} · ${c.matchNo?'Trận '+c.matchNo+' · ':''}${c.stage}${c.weight?' · '+c.weight:''}`;
+ $('time').textContent=fmt(leftMs(c));
+ renderJudges(c);
+ $('ph').textContent=`${roundLabel(c)} · ${c.phase==='live'&&!c.running?'TẠM DỪNG':PHASE[c.phase]}`;
+ $('bn').textContent=c.blue;$('rn').textContent=c.red;$('bs').textContent=c.sb;$('rs').textContent=c.sr;
+ if(c.sb!==c.sr)$('tie').classList.add('hide');
+ $('bNext').style.display=c.round<c.rounds?'':'none';}
+let sig='';
+connect(()=>{if(first&&matches.length===1&&!selMid){selMid=matches[0].mid;state=pick()}first=false;const s=JSON.stringify([matches.map(m=>[m.mid,m.sb,m.sr,m.phase,m.running,m.round]),last&&last.id,tournaments,giai,screen]);if(state||s!==sig){sig=s;render()}});
+setInterval(()=>{if(state)render();else if(matches.length)renderRuns()},500);if(!pin)render();
+</script></body></html>

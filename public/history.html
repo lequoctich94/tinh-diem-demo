@@ -1,0 +1,84 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kết quả giải đấu · CLB Vovinam Hoài Ân</title>
+<link rel="stylesheet" href="/rank.css">
+<style>
+:root{--bg:#0b0e1c;--card:#1a2038;--line:#2a3358;--mut:#94a3b8;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#232a44,var(--bg) 60%) fixed;color:#fff;font-family:system-ui,"Segoe UI",sans-serif;padding:16px;min-height:100vh}
+.wrap{max-width:900px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.brand{color:var(--gold);font-weight:800;letter-spacing:.5px}
+.nav a{color:#cbd5e1;text-decoration:none;background:#ffffff14;padding:7px 12px;border-radius:999px;font-size:14px;margin-left:6px}
+h1{margin:14px 0 4px;font-size:24px}
+.gh{margin-top:30px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--gold);padding-bottom:6px}.gh h2{margin:0;font-size:22px;flex:1;min-width:150px;color:var(--gold)}
+.ch{margin-top:20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ch h3{margin:0;font-size:18px;flex:1;min-width:140px}
+.tag{background:#ffffff18;border-radius:999px;padding:2px 10px;font-size:12px;color:#cbd5e1;margin-right:6px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+table{width:100%;border-collapse:collapse}th,td{padding:10px 8px;text-align:center;font-size:14px}th{background:#222a4a;color:#cbd5e1;font-weight:600}tr+tr td{border-top:1px solid var(--line)}
+.b{color:#60a5fa;font-weight:800}.r{color:#f87171;font-weight:800}.t{color:var(--mut);font-size:12px}.fin td{background:#3a30101f}
+.champ{background:linear-gradient(90deg,#3a3010,#241c08);border:1px solid var(--gold);border-radius:12px;padding:10px 14px;margin-top:8px;color:#fde68a;font-weight:800}
+.btn,a.btn{border:0;border-radius:999px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;background:#2563eb;color:#fff;text-decoration:none;display:inline-block}
+.btn.ghost{background:#ffffff1f}.btn.del{background:#7f1d1d}
+a{color:#93c5fd;text-decoration:none}
+.rk{font-size:14px}
+</style></head><body><div class="wrap">
+<div class="top"><div class="brand">🥋 CLB VOVINAM HOÀI ÂN</div><div class="nav"><a href="/">← Bảng điểm</a><a href="/admin">🏠 Trang chủ admin</a><a id="all" href="/history" style="display:none">Tất cả giải</a></div></div>
+<h1>Kết quả giải đấu</h1>
+<div id="g"></div></div>
+<script src="/common.js"></script>
+<script>
+const esc=escH;
+const ORDER=['Vòng loại','Vòng 1','Vòng 2','Tứ kết','Bán kết','Tranh hạng ba','Chung kết'];
+const J=x=>esc(JSON.stringify(x));
+function share(u,t){u=location.origin+u;if(navigator.share)navigator.share({title:t,url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>alert('Đã chép link: '+u),()=>prompt('Chép link:',u))}
+async function del(body,msg){
+ if(!confirm(msg))return;
+ let pin=localStorage.pin||prompt('Nhập PIN admin để xoá:');if(!pin)return;
+ const r=await fetch('/api/action',{method:'POST',headers:{'x-pin':pin},body:JSON.stringify(body)});
+ if(r.status===401){localStorage.removeItem('pin');alert('PIN sai');return}
+ if(!r.ok){alert(await r.text());return}
+ localStorage.pin=pin;load()}
+const delGiai=(gid,name)=>del({type:'delGiai',gid},'Xoá giải "'+name+'" cùng tất cả nội dung và kết quả? Không thể khôi phục.');
+const delContent=(tid,name)=>del({type:'delTournament',tid},'Xoá nội dung "'+name+'" cùng kết quả? Không thể khôi phục.');
+const delLegacy=name=>del({type:'delTournament',name},'Xoá nhóm "'+name+'" cùng toàn bộ kết quả? Không thể khôi phục.');
+const win=m=>m.winner==='hoa'?null:(m.winner==='blue'?m.blue:m.red);
+function stand(ms){const p={};const add=(n,k)=>{p[n]=p[n]||{t:0,w:0,l:0,d:0};p[n].t++;p[n][k]++};
+ ms.forEach(m=>{if(m.winner==='hoa'){add(m.blue,'d');add(m.red,'d')}else{add(m.winner==='blue'?m.blue:m.red,'w');add(m.winner==='blue'?m.red:m.blue,'l')}});
+ const rows=Object.entries(p).sort((a,b)=>b[1].w-a[1].w||a[1].l-b[1].l);
+ return `<div class="card"><table><tr><th style="text-align:left;padding-left:14px">Võ sinh</th><th>Trận</th><th>Thắng</th><th>Thua</th><th>Hòa</th></tr>`+rows.map(([n,x])=>`<tr><td style="text-align:left;padding-left:14px">${esc(n)}</td><td>${x.t}</td><td>${x.w}</td><td>${x.l}</td><td>${x.d}</td></tr>`).join('')+`</table></div>`}
+function matchesHTML(h){
+ const ms=h.slice().sort((a,b)=>ORDER.indexOf(a.stage)-ORDER.indexOf(b.stage)||a.matchNo-b.matchNo||a.id-b.id);
+ if(!ms.length)return '<p class="t">Chưa có trận nào được đấu.</p>';
+ const fin=ms.filter(m=>m.stage==='Chung kết'&&win(m));
+ return fin.map(m=>`<div class="champ">🏆 Vô địch: ${esc(win(m))}</div>`).join('')+stand(ms)+
+  `<div class="card" style="overflow-x:auto"><table><tr><th>Trận</th><th>Vòng</th><th>Góc xanh</th><th>Tỉ số</th><th>Góc đỏ</th><th>Kết quả</th><th></th></tr>`+
+  ms.map(m=>`<tr class="${m.stage==='Chung kết'?'fin':''}"><td>${m.matchNo||'-'}</td><td>${esc(m.stage)}</td><td class="b">${esc(m.blue)}</td><td><b>${m.sb} - ${m.sr}</b></td><td class="r">${esc(m.red)}</td>
+  <td>${m.winner==='hoa'?'Hòa':'<b style="color:#4ade80">Thắng</b> '+esc(win(m))+'<br><span class="t">Thua '+esc(m.winner==='blue'?m.red:m.blue)+'</span>'}${m.extra?'<br><span class="t">(hiệp phụ)</span>':''}${m.tiebreak?'<br><span class="t">(xử thắng)</span>':''}</td>
+  <td style="white-space:nowrap"><a href="/match?id=${m.id}">Chi tiết</a> <button class="btn ghost" onclick="share('/match?id=${m.id}',${J(m.blue+' vs '+m.red)})">Chia sẻ</button></td></tr>`).join('')+`</table></div>`}
+function perfHTML(t){
+ return `<div style="margin-top:8px">${rankingHTML(t)}</div><div class="t" style="margin-top:6px">${t.judges} giám khảo · thang ${t.maxScore} · ${esc(METHOD_TXT[t.method]||'')}</div>
+ <div class="card" style="overflow-x:auto"><table class="rk"><tr><th>#</th><th class="l">Thí sinh</th>${Array.from({length:t.judges},(_,i)=>`<th>GK${i+1}</th>`).join('')}<th>Tổng</th></tr>`+
+ (t.entries||[]).map((e,i)=>`<tr><td>${i+1}</td><td class="l">${esc(e.name)}<small>${subOf(e)?' · '+esc(subOf(e)):''}</small></td>${Array.from({length:t.judges},(_,j)=>`<td>${e.scores?e.scores[j]:'–'}</td>`).join('')}<td><b>${e.total!=null?e.total:'–'}</b></td></tr>`).join('')+`</table></div>`}
+function contentHTML(t,hist){
+ const isDK=t.type==='doikhang';
+ return `<div class="ch"><h3><span class="tag">${esc(TYPE_TXT[t.type]||'')}</span>${esc(t.name)}</h3>
+  <a class="btn ghost" href="/bracket?id=${t.id}">${isDK?'Sơ đồ':'Chi tiết'}</a>
+  <button class="btn" onclick="share('/bracket?id=${t.id}',${J(titleOf(t))})">Chia sẻ</button>
+  <button class="btn del" onclick="delContent(${t.id},${J(t.name)})">Xoá</button></div>`+(isDK?matchesHTML(hist.filter(m=>m.tid===t.id)):perfHTML(t))}
+const params=new URLSearchParams(location.search),qg=+params.get('g')||null,qt=params.get('t');
+function load(){Promise.all([fetch('/api/data').then(r=>r.json()),fetch('/api/history').then(r=>r.json())]).then(([data,hist])=>{
+ giai=data.giai;const contents=data.contents,ids=new Set(contents.map(t=>t.id));
+ if(qg||qt)document.getElementById('all').style.display='';
+ let out='';
+ data.giai.filter(g=>!qg||g.id===qg).forEach(g=>{
+  if(qt)return;
+  const cs=contents.filter(t=>t.giaiId===g.id);
+  out+=`<div class="gh"><h2>${esc(g.name)}</h2><button class="btn" onclick="share('/history?g=${g.id}',${J(g.name)})">Chia sẻ giải</button><button class="btn del" onclick="delGiai(${g.id},${J(g.name)})">Xoá giải</button></div>`+
+   (cs.length?cs.map(t=>contentHTML(t,hist)).join(''):'<p class="t">Giải chưa có nội dung.</p>')});
+ // trận cũ không thuộc sơ đồ nào (giao hữu / dữ liệu cũ)
+ if(!qg){
+  const by={};hist.filter(m=>!ids.has(m.tid)).forEach(m=>{const n=m.tournament||'Giải giao hữu';(by[n]=by[n]||[]).push({stage:'Vòng loại',matchNo:0,...m})});
+  Object.keys(by).filter(n=>!qt||n===qt).forEach(n=>{
+   out+=`<div class="gh"><h2>${esc(n)}</h2><button class="btn" onclick="share('/history?t='+encodeURIComponent(${J(n)}),${J(n)})">Chia sẻ</button><button class="btn del" onclick="delLegacy(${J(n)})">Xoá</button></div>`+matchesHTML(by[n])})}
+ document.getElementById('g').innerHTML=out||'<p class="t">Chưa có giải nào.</p>'})}
+load();
+</script></body></html>

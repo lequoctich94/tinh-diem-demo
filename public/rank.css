@@ -1,0 +1,11 @@
+/* Bảng xếp hạng + thẻ điểm quyền/võ nhạc (dùng chung) */
+.rk{width:100%;border-collapse:collapse;background:#1a2038;border:1px solid #2a3358;border-radius:12px;overflow:hidden}
+.rk th,.rk td{padding:10px 8px;text-align:center;font-size:inherit}.rk th{background:#222a4a;color:#cbd5e1;font-weight:600}
+.rk tr+tr td{border-top:1px solid #2a3358}.rk .l{text-align:left}.rk small{color:#94a3b8}.rk .dim{color:#64748b}
+.rk tr.r1 td{background:#3a30102e}.rk tr.r2 td{background:#4a55681f}.rk tr.r3 td{background:#5a3a1a22}
+.rkn{color:#94a3b8;font-size:.8em;text-align:center;margin-top:6px}
+.ec{text-align:center}.ec .ek{color:#fbbf24;font-weight:800;letter-spacing:1px}.ec .en{font-weight:900;line-height:1.1}.ec .eu{color:#cbd5e1}
+.ej{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.jc{background:#ffffff1a;border-radius:10px;padding:6px 12px;min-width:3.2em;font-weight:800}.jc i{display:block;font-style:normal;font-size:.55em;color:#94a3b8;font-weight:600}
+.jc.drop{opacity:.4;text-decoration:line-through}
+.ec .et{font-weight:900;color:#fbbf24;line-height:1}.ec .em{color:#94a3b8;font-size:.7em;margin-top:6px}
