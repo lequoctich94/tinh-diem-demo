@@ -91,7 +91,7 @@ function render(){const c=state,vm=visMatches(),qm=+Q.get('m')||0;
  if(!c&&!bt&&!pt&&!grid){const l=L;
   if(l){const w=l.winner==='hoa'?null:(l.winner==='blue'?l.blue:l.red),hasT=tournaments.some(t=>t.id===l.tid);
    $('idle').innerHTML=`<div class="gold">${l.stage==='Chung kết'&&w?'🏆 VÔ ĐỊCH':'KẾT QUẢ TRẬN '+(l.matchNo||'')}</div><div class="big">${w?esc(w):'HÒA'}</div>
-    <div>${esc(l.blue)} ${l.sb} - ${l.sr} ${esc(l.red)}${l.extra?' (hiệp phụ)':''}</div><small>${esc(resultText(l))}</small>
+    <div>${esc(l.blue)} ${l.sb} : ${l.sr} ${esc(l.red)}${l.extra?' (hiệp phụ)':''}</div><small>${esc(resultText(l))}</small>
     ${hasT?`<button class="btn" onclick="viewT=${l.tid};render()">Xem sơ đồ giải</button>`:''}`}
   else $('idle').innerHTML='Chưa có nội dung nào được chiếu.<small>Chờ admin chọn…</small>'}
  if(!c)return;

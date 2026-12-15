@@ -51,7 +51,7 @@ function matchesHTML(h){
  const fin=ms.filter(m=>m.stage==='Chung kết'&&win(m));
  return fin.map(m=>`<div class="champ">🏆 Vô địch: ${esc(win(m))}</div>`).join('')+stand(ms)+
   `<div class="card" style="overflow-x:auto"><table><tr><th>Trận</th><th>Vòng</th><th>Góc xanh</th><th>Tỉ số</th><th>Góc đỏ</th><th>Kết quả</th><th></th></tr>`+
-  ms.map(m=>`<tr class="${m.stage==='Chung kết'?'fin':''}"><td>${m.matchNo||'-'}</td><td>${esc(m.stage)}</td><td class="b">${esc(m.blue)}</td><td><b>${m.sb} - ${m.sr}</b></td><td class="r">${esc(m.red)}</td>
+  ms.map(m=>`<tr class="${m.stage==='Chung kết'?'fin':''}"><td>${m.matchNo||'-'}</td><td>${esc(m.stage)}</td><td class="b">${esc(m.blue)}</td><td><b>${m.sb} : ${m.sr}</b></td><td class="r">${esc(m.red)}</td>
   <td>${m.winner==='hoa'?'Hòa':'<b style="color:#4ade80">Thắng</b> '+esc(win(m))+'<br><span class="t">Thua '+esc(m.winner==='blue'?m.red:m.blue)+'</span>'}${m.extra?'<br><span class="t">(hiệp phụ)</span>':''}${m.tiebreak?'<br><span class="t">(xử thắng)</span>':''}</td>
   <td style="white-space:nowrap"><a href="/match?id=${m.id}">Chi tiết</a> <button class="btn ghost" onclick="share('/match?id=${m.id}',${J(m.blue+' vs '+m.red)})">Chia sẻ</button></td></tr>`).join('')+`</table></div>`}
 function perfHTML(t){

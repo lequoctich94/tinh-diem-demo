@@ -163,7 +163,7 @@ function renderT(t){renderCfg(t);const pre=isPrelim(t),on=isOn('bracket',t.id);
  $('tv_body').innerHTML=t.levels.map((lv,li)=>`<h3>${stageName(li,t.L,pre)}</h3>`+lv.filter(m=>!(pre&&m.bye)).map(m=>{
   const bn=m.blue?esc(m.blue):'<span class="dim">(chờ)</span>',rn=m.bye?'<span class="dim">miễn đấu</span>':m.red?esc(m.red):'<span class="dim">(chờ)</span>';
   const ready=m.blue&&m.red&&!m.winner&&!m.bye;
-  const res=m.winner&&!m.bye?` <span class="w">${m.sb}-${m.sr}</span>`:'';
+  const res=m.winner&&!m.bye?` <span class="w">${m.sb} : ${m.sr}</span>`:'';
   return `<div class="m"><div class="t">${m.n?'Trận '+m.n+': ':''}<span class="${m.winner==='blue'?'w':''}">${bn}</span> vs <span class="${m.winner==='red'?'w':''}">${rn}</span>${res}</div>`+
    (ready?(isRun(t.id,m)?'<span class="tag">đang diễn ra</span>':`<button class="${m.soon?'bad':'main'} sm" onclick="send({type:'soon',tid:${t.id},lv:${m.lv},i:${m.i}})">${m.soon?'✔ Sắp diễn ra — bỏ':'📣 Sắp diễn ra'}</button> <button class="go sm" onclick="send({type:'play',tid:${t.id},lv:${m.lv},i:${m.i}})">Đấu</button>`):m.winner&&!m.bye?'<span class="w">✔</span>':'')+`</div>`}).join('')).join('')}
 
