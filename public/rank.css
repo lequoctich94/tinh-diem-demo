@@ -9,3 +9,20 @@
 .jc{background:#ffffff1a;border-radius:10px;padding:6px 12px;min-width:3.2em;font-weight:800}.jc i{display:block;font-style:normal;font-size:.55em;color:#94a3b8;font-weight:600}
 .jc.drop{opacity:.4;text-decoration:line-through}
 .ec .et{font-weight:900;color:#fbbf24;line-height:1}.ec .em{color:#94a3b8;font-size:.7em;margin-top:6px}
+
+/* tổng kết giải */
+.smg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;width:100%}
+.smc{background:#1a2038;border:1px solid #2a3358;border-radius:14px;padding:12px 14px}
+.smt{font-weight:900;color:#fbbf24;font-size:1.15em;margin-bottom:6px}.smt small{display:block;color:#94a3b8;font-weight:700;font-size:.6em;text-transform:uppercase;letter-spacing:.5px}
+.pr{display:flex;gap:10px;align-items:baseline;padding:5px 0;font-weight:700}.pr+.pr{border-top:1px solid #2a3358}.pm{font-size:1.3em}.pl{padding:4px 0}
+
+/* cúp chúc mừng */
+@keyframes tbounce{0%,100%{transform:translateY(0) rotate(-4deg) scale(1)}50%{transform:translateY(-.18em) rotate(4deg) scale(1.12)}}
+@keyframes tglow{0%,100%{filter:drop-shadow(0 0 6px #fbbf2480)}50%{filter:drop-shadow(0 0 22px #fbbf24)}}
+.tro,.trophy{display:inline-block;animation:tbounce 1.6s ease-in-out infinite,tglow 1.6s ease-in-out infinite}
+.trophy{font-size:1.6em;line-height:1}
+.champ{animation:tglow 1.8s ease-in-out infinite}
+
+/* cúp huy chương vàng trên bảng xếp hạng */
+.gb2{text-align:center;margin:0 0 14px}.gb2 .trophy{font-size:5em}
+.gb2 .gl{color:#fbbf24;font-weight:900;letter-spacing:2px;font-size:1.1em}.gb2 .gn2{font-weight:900;font-size:2em;line-height:1.15;margin:.1em 0;overflow-wrap:anywhere}.gb2 .gu{color:#cbd5e1;font-weight:700}

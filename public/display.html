@@ -34,10 +34,13 @@ footer{text-align:center;padding:.8vh 8px 1.2vh;color:#94a3b8;font-weight:700;fo
 #bkwrap.scroll{overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 #hint{display:none;text-align:center;color:#94a3b8;font-size:12px}
 #bkin .cols{overflow:visible;padding:0;justify-content:center;gap:28px}#bkin .col{min-width:260px}#bkin .r{font-size:18px;padding:10px 14px}#bkin .col h3{font-size:18px}#bkin .h{font-size:12px}
-#perf{display:none;flex:1;min-height:0;min-width:0;flex-direction:column;align-items:center;justify-content:center;padding:0 4vw 1vh;overflow:auto}
+#perf{display:none;flex:1;min-height:0;min-width:0;flex-direction:column;align-items:center;justify-content:safe center;padding:0 4vw 1vh;overflow:auto}
 #perf .ec{width:100%}#perf .ek{font-size:clamp(16px,min(3.4vw,5.4vh),44px)}#perf .en{font-size:min(8vw,11vh);margin:.6vh 0}#perf .eu{font-size:min(3.4vw,5vh)}
 #perf .jc{font-size:min(5vw,8vh);padding:.4vh 1.6vw}#perf .et{font-size:min(18vw,27vh);margin-top:1vh;text-shadow:0 6px 30px #fbbf2455}#perf .em{font-size:clamp(11px,min(1.6vw,2.6vh),20px)}
-#perf .rkw{width:min(100%,1000px)}#perf .rk{font-size:min(3.2vw,4.4vh)}#perf .rkh{text-align:center;color:#fbbf24;font-weight:900;font-size:min(5vw,7vh);margin-bottom:1vh}
+#perf .gb2 .trophy{font-size:min(9vw,15vh)}#perf .gb2 .gl{font-size:min(2.2vw,3.4vh)}#perf .gb2 .gn2{font-size:min(4.2vw,6.5vh)}#perf .gb2 .gu{font-size:min(2vw,3vh)}#perf .gb2{margin-bottom:1vh}#perf .gb2 .trophy{line-height:1.25}
+#perf .rkw{width:min(100%,1000px)}#perf .rk{font-size:min(2.8vw,3.8vh)}#perf .rkh{text-align:center;color:#fbbf24;font-weight:900;font-size:min(3vw,4.6vh);margin-bottom:.6vh}
+#sum{display:none;flex:1;min-height:0;min-width:0;flex-direction:column;align-items:center;justify-content:center;padding:0 4vw 1vh;overflow:auto}
+#sum .smg{width:min(100%,1500px)}#sum .smc{padding:1.4vh 1.4vw}#sum .smt{font-size:min(2.6vw,4.2vh)}#sum .pr{font-size:min(2.4vw,3.8vh)}
 #grid{display:none;flex:1;min-height:0;padding:1vh 2vw;gap:1.2vw;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));grid-auto-rows:minmax(0,1fr);overflow:auto}
 .gc{background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;display:flex;flex-direction:column;padding:1vh 1.2vw;min-height:0;gap:.4vh;overflow:hidden}
 .gc .gi{text-align:center;color:#cbd5e1;font-size:clamp(11px,1.5vw,18px)}.gc .gt{text-align:center;font-weight:900;font-size:clamp(24px,min(5vw,8vh),64px);line-height:1}.gc .gp{text-align:center;color:#fbbf24;font-weight:700;font-size:clamp(11px,1.5vw,18px)}
@@ -50,7 +53,7 @@ footer{text-align:center;padding:.8vh 8px 1.2vh;color:#94a3b8;font-weight:700;fo
  <div id="idle"></div>
  <div id="grid"></div>
  <div id="bk"><div id="bkhead"></div><div id="hint">↔ Vuốt ngang để xem hết sơ đồ</div><div id="bkwrap"><div id="bkin"></div></div></div>
- <div id="perf"></div>
+ <div id="perf"></div><div id="sum"></div>
  <div id="match"><div id="time">00:00</div><div id="phase"></div>
   <div class="row"><div class="box blue" id="b"><div class="name" id="bn"></div><div class="score" id="bs">0</div></div>
   <div class="box red" id="r"><div class="name" id="rn"></div><div class="score" id="rs">0</div></div></div></div>
@@ -76,23 +79,26 @@ function render(){const c=state,vm=visMatches(),qm=+Q.get('m')||0;
  if(c)viewT=null;
  const vt=!c&&!grid&&viewT?tournaments.find(t=>t.id===viewT):null;
  const scr=!c&&!grid&&!L&&!vt?screen:null, st=scr?tournaments.find(t=>t.id===scr.tid):null;
+ const sg=!c&&!grid&&!L&&!vt&&screen&&screen.kind==='summary'?giai.find(g=>g.id===screen.gid):null;
  const bt=vt||(st&&scr.kind==='bracket'?st:null);
  const pt=!bt&&st&&(scr.kind==='entry'||scr.kind==='ranking')?st:null;
- $('ttl').textContent=c||bt||grid?'BẢNG ĐIỂM ĐỐI KHÁNG':pt?'BẢNG ĐIỂM '+(TYPE_TXT[pt.type]||'').toUpperCase():L?'BẢNG ĐIỂM ĐỐI KHÁNG':'BẢNG ĐIỂM';
- $('info').innerHTML=grid?'':c?infoOf(c):(bt?'':pt?esc(titleOf(pt)):L?infoOf(L):'');
+ $('ttl').textContent=sg?'TỔNG KẾT GIẢI':c||bt||grid?'BẢNG ĐIỂM ĐỐI KHÁNG':pt?'BẢNG ĐIỂM '+(TYPE_TXT[pt.type]||'').toUpperCase():L?'BẢNG ĐIỂM ĐỐI KHÁNG':'BẢNG ĐIỂM';
+ $('info').innerHTML=sg?esc(sg.name):grid?'':c?infoOf(c):(bt?'':pt?esc(titleOf(pt)):L?infoOf(L):'');
  $('match').style.display=c?'flex':'none';
  $('bk').style.display=bt?'flex':'none';
  $('perf').style.display=pt?'flex':'none';
- $('idle').style.display=!c&&!bt&&!pt&&!grid?'flex':'none';
+ $('sum').style.display=sg?'flex':'none';if(sg){$('sum').innerHTML=summaryHTML(sg.id);celebrate('sum'+sg.id+'@'+(screen.at||''))}else celebrated.forEach(k=>{if(String(k).startsWith('sum'))celebrated.delete(k)});
+ $('idle').style.display=!c&&!bt&&!pt&&!grid&&!sg?'flex':'none';
  $('grid').style.display=grid?'grid':'none';if(grid)$('grid').innerHTML=gridHTML(vm);
  if(bt)showBracket(bt,!!vt);
  if(pt){const e=scr.kind==='entry'?(pt.entries||[]).find(e=>e.id===scr.eid):null;
-  $('perf').innerHTML=e?entryHTML(pt,e):`<div class="rkw"><div class="rkh">BẢNG XẾP HẠNG</div>${rankingHTML(pt)}</div>`}
- if(!c&&!bt&&!pt&&!grid){const l=L;
+  $('perf').innerHTML=e?entryHTML(pt,e):`<div class="rkw"><div class="rkh">BẢNG XẾP HẠNG</div>${rankingHTML(pt)}</div>`;
+  if(!e&&rankEntries(pt).length&&(pt.entries||[]).every(x=>x.total!=null))celebrate('gold'+pt.id+'@'+(screen.at||'')+rankEntries(pt).filter(x=>x.rank===1).map(x=>x.id).join())}
+ if(!c&&!bt&&!pt&&!grid&&!sg){const l=L;
   if(l){const w=l.winner==='hoa'?null:(l.winner==='blue'?l.blue:l.red),hasT=tournaments.some(t=>t.id===l.tid);
-   $('idle').innerHTML=`<div class="gold">${l.stage==='Chung kết'&&w?'🏆 VÔ ĐỊCH':'KẾT QUẢ TRẬN '+(l.matchNo||'')}</div><div class="big">${w?esc(w):'HÒA'}</div>
+   $('idle').innerHTML=`<div class="gold">${l.stage==='Chung kết'&&w?'<span class="trophy" style="font-size:2.2em">🏆</span><br>VÔ ĐỊCH':'KẾT QUẢ TRẬN '+(l.matchNo||'')}</div><div class="big">${w?esc(w):'HÒA'}</div>
     <div>${esc(l.blue)} ${l.sb} : ${l.sr} ${esc(l.red)}${l.extra?' (hiệp phụ)':''}</div><small>${esc(resultText(l))}</small>
-    ${hasT?`<button class="btn" onclick="viewT=${l.tid};render()">Xem sơ đồ giải</button>`:''}`}
+    ${hasT?`<button class="btn" onclick="viewT=${l.tid};render()">Xem sơ đồ giải</button>`:''}`;if(l.stage==='Chung kết'&&w)celebrate('champ'+l.id)}
   else $('idle').innerHTML='Chưa có nội dung nào được chiếu.<small>Chờ admin chọn…</small>'}
  if(!c)return;
  $('time').textContent=fmt(leftMs(c));

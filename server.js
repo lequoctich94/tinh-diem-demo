@@ -7,6 +7,7 @@ const PORT = process.env.PORT || 3000;
 const PIN = '1234'; // PIN admin cố định
 const JUDGE_PIN = '8888'; // PIN giám khảo (chỉ được bấm điểm trong trận, không vào được admin)
 const DATA = path.join(__dirname, 'data.json');
+const PERF_HOLD = +process.env.PERF_HOLD || 8000; // ms: chấm xong 1 thí sinh thì giữ thẻ điểm rồi chuyển sang bảng xếp hạng
 const PUB = path.join(__dirname, 'public');
 
 let db = { history: [], matches: [], last: null };
@@ -206,6 +207,7 @@ function judgePerf(a) {
   if (got >= t.judges) {
     e.scores = Array.from({ length: t.judges }, (_, i) => e.jscores[i + 1]);
     e.total = calcTotal(t.method, e.scores); e.soon = false;
+    setTimeout(() => { if (db.screen && db.screen.kind === 'entry' && db.screen.eid === e.id) { db.screen = { kind: 'ranking', tid: t.id, eid: null }; save(); broadcast(); } }, PERF_HOLD);
     return { done: true, total: e.total };
   }
   return { got, need: t.judges };
@@ -233,7 +235,7 @@ function act(a) {
       db.tournaments = db.tournaments.filter(t => t.giaiId !== a.gid);
       db.history = db.history.filter(h => !ids.includes(h.tid));
       db.giai = db.giai.filter(g => g.id !== a.gid);
-      if (db.screen && ids.includes(db.screen.tid)) db.screen = null;
+      if (db.screen && (ids.includes(db.screen.tid) || db.screen.gid === a.gid)) db.screen = null;
       if (db.last && ids.includes(db.last.tid)) db.last = null;
       break;
     }
@@ -279,6 +281,7 @@ function act(a) {
       if (!['bracket', 'entry', 'ranking'].includes(a.kind)) return 'Loại không đúng';
       db.screen = { kind: a.kind, tid: t.id, eid: a.eid || null }; db.last = null; break;
     }
+    case 'showSummary': if (!db.giai.find(g => g.id === a.gid)) return 'Không có giải'; db.screen = { kind: 'summary', gid: a.gid, at: Date.now() }; db.last = null; break;
     case 'hide': db.screen = null; break;
     case 'shareBracket': if (!db.tournaments.find(t => t.id === a.tid)) return 'Không có giải'; db.screen = { kind: 'bracket', tid: a.tid, eid: null }; db.last = null; break;
     case 'unshareBracket': db.screen = null; break;

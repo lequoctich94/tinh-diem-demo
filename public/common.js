@@ -60,7 +60,9 @@ function rankEntries(t) {
 }
 function rankingHTML(t) {
   const rows = rankEntries(t), left = (t.entries || []).length - rows.length;
-  return `<table class="rk"><tr><th>Hạng</th><th class="l">${t.type === 'vonhac' ? 'Đội' : 'Thí sinh'}</th><th class="l">Câu lạc bộ</th><th>Điểm</th></tr>` +
+  const gold = rows.filter(e => e.rank === 1), gu = [...new Set(gold.map(e => e.unit).filter(Boolean))];
+  const banner = gold.length ? `<div class="gb2"><div class="trophy">🏆</div><div class="gl">${left > 0 ? 'ĐANG DẪN ĐẦU' : 'HUY CHƯƠNG VÀNG'}</div><div class="gn2">${gold.map(e => escH(e.name)).join(' · ')}</div><div class="gu">${escH(gu.join(' · '))}${gu.length ? ' · ' : ''}${gold[0].total} điểm</div></div>` : '';
+  return banner + `<table class="rk"><tr><th>Hạng</th><th class="l">${t.type === 'vonhac' ? 'Đội' : 'Thí sinh'}</th><th class="l">Câu lạc bộ</th><th>Điểm</th></tr>` +
     (rows.length ? rows.map(e => `<tr class="r${Math.min(e.rank, 4)}"><td>${medal(e.rank) || e.rank}</td><td class="l">${escH(e.name)}${e.piece || e.leader ? `<small> · ${escH([e.piece, e.leader ? 'ĐT: ' + e.leader : ''].filter(Boolean).join(' · '))}</small>` : ''}</td><td class="l">${escH(e.unit)}</td><td><b>${e.total}</b></td></tr>`).join('') : `<tr><td colspan="4" class="dim">Chưa có điểm</td></tr>`) +
     `</table>` + (left > 0 && rows.length ? `<div class="rkn">Còn ${left} ${t.type === 'vonhac' ? 'đội' : 'thí sinh'} chưa thi</div>` : '');
 }
@@ -78,4 +80,43 @@ function calcTotal(method, scores) {
   const s = [...scores].sort((x, y) => x - y), sum = x => x.reduce((p, q) => p + q, 0);
   const v = method === 'sum' ? sum(s) : method === 'avg' ? sum(s) / s.length : sum(s.length >= 3 ? s.slice(1, -1) : s);
   return Math.round(v * 100) / 100;
+}
+
+// Tổng kết giải: nhất / nhì / ba của từng nội dung (đối kháng: vô địch, á quân, 2 hạng ba theo sơ đồ)
+function podiumOf(t) {
+  if (t.type === "doikhang") {
+    if (!t.champion) return null;
+    const lose = m => m && m.winner && !m.bye ? (m.winner === "blue" ? m.red : m.blue) : null;
+    const f = t.levels[t.L - 1][0], s = lose(f);
+    return { g: [t.champion], s: s ? [s] : [], b: t.L >= 2 ? t.levels[t.L - 2].map(lose).filter(Boolean) : [] };
+  }
+  const r = rankEntries(t); if (!r.length) return null;
+  const pick = k => r.filter(e => e.rank === k).map(e => e.name + (e.unit ? " (" + e.unit + ")" : ""));
+  return { g: pick(1), s: pick(2), b: pick(3) };
+}
+function summaryHTML(gid) {
+  const cs = tournaments.filter(t => t.giaiId === gid);
+  if (!cs.length) return "<div class=\"dim\">Giải chưa có nội dung.</div>";
+  const row = (m, arr) => arr.length ? "<div class=\"pr\"><span class=\"pm\">" + m + "</span><span>" + arr.map(escH).join(" · ") + "</span></div>" : "";
+  return "<div class=\"smg\">" + cs.map(t => {
+    const p = podiumOf(t), left = t.type === "doikhang" ? !t.champion : (t.entries || []).some(e => e.total == null);
+    return "<div class=\"smc\"><div class=\"smt\"><small>" + escH(TYPE_TXT[t.type] || "") + "</small>" + escH(t.name) + "</div>" +
+      (p ? row("<span class=\"tro\">🏆</span>", p.g) + row("🥈", p.s) + row("🥉", p.b) + (left ? "<div class=\"dim pl\">Đang thi…</div>" : "") : "<div class=\"dim pl\">Chưa có kết quả</div>") + "</div>";
+  }).join("") + "</div>";
+}
+
+// Hiệu ứng chúc mừng: pháo giấy rơi (canvas toàn màn hình, tự tắt sau ~5 giây)
+const celebrated = new Set();
+function celebrate(key) {
+  if (key != null) { if (celebrated.has(key)) return; celebrated.add(key); }
+  if (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = document.createElement("canvas"); cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50";
+  cv.width = innerWidth; cv.height = innerHeight; document.body.appendChild(cv);
+  const g = cv.getContext("2d"), col = ["#fbbf24", "#f59e0b", "#ef4444", "#3b82f6", "#22c55e", "#e879f9", "#ffffff"];
+  const ps = Array.from({ length: 170 }, (_, i) => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, w: 6 + Math.random() * 8, h: 10 + Math.random() * 10,
+    vx: -2 + Math.random() * 4, vy: 2 + Math.random() * 4, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: col[i % col.length] }));
+  const t0 = performance.now();
+  (function f(t) { const k = t - t0; g.clearRect(0, 0, cv.width, cv.height);
+    ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vy += .02; g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.globalAlpha = k > 4000 ? Math.max(0, 1 - (k - 4000) / 1000) : 1; g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); });
+    if (k < 5000) requestAnimationFrame(f); else cv.remove(); })(t0);
 }

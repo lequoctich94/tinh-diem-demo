@@ -67,13 +67,14 @@ function contentHTML(t,hist){
 const params=new URLSearchParams(location.search),pk=location.pathname.match(/^\/ketqua\/(\d+)/),qgn=pk?+pk[1]:0,qg0=+params.get('g')||null,qt=params.get('t');
 let qg=qg0||qgn||null;
 function load(){Promise.all([fetch('/api/data').then(r=>r.json()),fetch('/api/history').then(r=>r.json())]).then(([data,hist])=>{
- giai=data.giai;const contents=data.contents,ids=new Set(contents.map(t=>t.id));
+ giai=data.giai;const contents=data.contents;tournaments=contents;const ids=new Set(contents.map(t=>t.id));
  if(qg||qt)document.getElementById('all').style.display='';
  let out='';
  data.giai.filter(g=>!qg||(qg0?g.id===qg0:g.no===qgn)).forEach(g=>{
   if(qt)return;
   const cs=contents.filter(t=>t.giaiId===g.id);
   out+=`<div class="gh"><h2>${esc(g.name)}</h2><button class="btn" onclick="share('/ketqua/${g.no}',${J(g.name)})">Chia sẻ giải</button><button class="btn del" onclick="delGiai(${g.id},${J(g.name)})">Xoá giải</button></div>`+
+   `<h3 class="sec" style="color:#fbbf24">🏆 Tổng kết giải</h3>`+summaryHTML(g.id)+
    (cs.length?cs.map(t=>contentHTML(t,hist)).join(''):'<p class="t">Giải chưa có nội dung.</p>')});
  // trận cũ không thuộc sơ đồ nào (giao hữu / dữ liệu cũ)
  if(!qg){

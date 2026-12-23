@@ -68,7 +68,7 @@ summary{cursor:pointer;color:var(--dim);margin:14px 0;font-weight:600}summary:ho
 
 <!-- Trong 1 giải: các nội dung + thêm nội dung -->
 <div id="gview" class="hide"><button onclick="selGiai(null)">← Danh sách giải</button>
-<h2 id="g_name"></h2><div id="g_contents"></div>
+<h2 id="g_name"></h2><div class="g" id="g_sum" style="margin-bottom:8px"></div><div id="g_contents"></div>
 <h3>Thêm nội dung vào giải</h3>
 <div class="card">
 <label>Loại nội dung</label><select id="ctype" onchange="ctypeChange()"><option value="doikhang">Đối kháng (sơ đồ loại trực tiếp)</option><option value="quyen">Quyền (giám khảo chấm điểm)</option><option value="vonhac">Võ nhạc (giám khảo chấm điểm)</option></select>
@@ -162,6 +162,8 @@ function renderHome(){$('glist').innerHTML=giai.length?giai.map(g=>{
  return `<div class="card"><b>${esc(g.name)}</b><div style="margin-top:4px">${cs.length?cs.map(t=>`<span class="tag">${esc(TYPE_TXT[t.type]||'')}: ${esc(t.name)}</span>`).join(''):'<span class="dim">Chưa có nội dung</span>'}</div>
  <div class="g" style="margin-top:8px"><button class="main" onclick="selGiai(${g.id})">Mở giải</button><button class="bad" onclick="if(confirm('Xoá giải này cùng tất cả nội dung và kết quả?'))send({type:'delGiai',gid:${g.id}})">Xoá</button></div></div>`}).join(''):'<p class="dim" style="text-align:center">Chưa có giải nào. Tạo giải ở bên dưới.</p>'}
 function renderG(g){$('g_name').textContent=g.name;
+ const on=!!screen&&screen.kind==='summary'&&screen.gid===g.id;
+ $('g_sum').innerHTML=`<button class="${on?'bad':'go'}" onclick="send(${on?"{type:\'hide\'}":`{type:\'showSummary\',gid:${g.id}}`})">${on?'✔ Đang chiếu tổng kết — Tắt':'🏆 Chiếu tổng kết giải'}</button><button onclick="copyLink('/ketqua/${g.no}')">🔗 Link tổng kết</button>`;
  const cs=tournaments.filter(t=>t.giaiId===g.id);
  $('g_contents').innerHTML=cs.length?cs.map(t=>{
   let sum;
