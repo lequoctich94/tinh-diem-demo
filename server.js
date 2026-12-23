@@ -174,6 +174,7 @@ function playMatch(t, m) {
 }
 // Một giám khảo bấm "Bắt đầu": nếu trận chưa được mở thì tạo luôn, rồi chạy đồng hồ
 function judgeStart(a) {
+  if (db.screen && db.screen.force) db.screen = null;
   let c = a.mid ? db.matches.find(m => m.mid === +a.mid) : null;
   if (!c) {
     const t = db.tournaments.find(t => t.id === +a.tid), m = findMatch(t, +a.lv, +a.i);
@@ -203,16 +204,17 @@ function judgePerf(a) {
   if (a.score === '' || a.score == null || !isFinite(sc) || sc < 0 || sc > t.maxScore) return { err: `Điểm phải từ 0 đến ${t.maxScore}` };
   e.jscores = e.jscores || {}; e.jscores[seat] = Math.round(sc * 100) / 100;
   const got = Object.keys(e.jscores).length;
-  db.screen = { kind: 'entry', tid: t.id, eid: e.id }; db.last = null; // tự chiếu thí sinh đang được chấm lên bảng điểm
+  db.screen = { kind: 'entry', tid: t.id, eid: e.id, force: true }; db.last = null; // tự chiếu thí sinh đang được chấm lên bảng điểm
   if (got >= t.judges) {
     e.scores = Array.from({ length: t.judges }, (_, i) => e.jscores[i + 1]);
     e.total = calcTotal(t.method, e.scores); e.soon = false;
-    setTimeout(() => { if (db.screen && db.screen.kind === 'entry' && db.screen.eid === e.id) { db.screen = { kind: 'ranking', tid: t.id, eid: null }; save(); broadcast(); } }, PERF_HOLD);
+    setTimeout(() => { if (db.screen && db.screen.kind === 'entry' && db.screen.eid === e.id) { db.screen = { kind: 'ranking', tid: t.id, eid: null, force: true }; save(); broadcast(); } }, PERF_HOLD);
     return { done: true, total: e.total };
   }
   return { got, need: t.judges };
 }
 function act(a) {
+  if (['new', 'play', 'start'].includes(a.type) && db.screen && db.screen.force) db.screen = null; // bắt đầu trận mới thì màn hình quay về bảng điểm trận
   const c = getM(a);
   switch (a.type) {
     case 'new': {
@@ -279,11 +281,11 @@ function act(a) {
       const t = db.tournaments.find(t => t.id === a.tid); if (!t) return 'Không có nội dung';
       if (a.kind === 'entry' && !(t.entries && t.entries.find(e => e.id === a.eid))) return 'Không có thí sinh';
       if (!['bracket', 'entry', 'ranking'].includes(a.kind)) return 'Loại không đúng';
-      db.screen = { kind: a.kind, tid: t.id, eid: a.eid || null }; db.last = null; break;
+      db.screen = { kind: a.kind, tid: t.id, eid: a.eid || null, force: true }; db.last = null; break;
     }
-    case 'showSummary': if (!db.giai.find(g => g.id === a.gid)) return 'Không có giải'; db.screen = { kind: 'summary', gid: a.gid, at: Date.now() }; db.last = null; break;
+    case 'showSummary': if (!db.giai.find(g => g.id === a.gid)) return 'Không có giải'; db.screen = { kind: 'summary', gid: a.gid, at: Date.now(), force: true }; db.last = null; break;
     case 'hide': db.screen = null; break;
-    case 'shareBracket': if (!db.tournaments.find(t => t.id === a.tid)) return 'Không có giải'; db.screen = { kind: 'bracket', tid: a.tid, eid: null }; db.last = null; break;
+    case 'shareBracket': if (!db.tournaments.find(t => t.id === a.tid)) return 'Không có giải'; db.screen = { kind: 'bracket', tid: a.tid, eid: null, force: true }; db.last = null; break;
     case 'unshareBracket': db.screen = null; break;
     case 'newTournament': { // (cũ) tạo sơ đồ đối kháng, giữ để tương thích
       const t = buildTournament(a); if (!t) return 'Cần ít nhất 2 võ sinh';

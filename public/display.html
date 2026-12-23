@@ -73,10 +73,10 @@ function showBracket(t,canBack){
  $('bkhead').innerHTML=`<span>${esc(titleOf(t))}${t.weight&&t.weight!==t.name?' · '+esc(t.weight):''}</span>`+(t.champion?`<span class="champ">🏆 Vô địch: ${esc(t.champion)}</span>`:'')+(canBack?`<button class="btn ghost" onclick="viewT=null;render()">← Quay lại</button>`:'');
  $('bkin').innerHTML=bracketHTML(t);fit()}
 function gridHTML(v){return v.map(c=>`<a class="gc" href="/?m=${c.mid}" style="text-decoration:none;color:inherit"><div class="gi">${infoOf(c)}</div><div class="gt">${fmt(leftMs(c))}</div><div class="gp">${roundLabel(c)} · ${c.phase==='live'&&!c.running?'TẠM DỪNG':PHASE[c.phase]}</div><div class="gr"><div class="gb b"><div class="gn">${esc(c.blue)}</div><div class="gs">${c.sb}</div></div><div class="gb r"><div class="gn">${esc(c.red)}</div><div class="gs">${c.sr}</div></div></div></a>`).join('')}
-function render(){const c=state,vm=visMatches(),qm=+Q.get('m')||0;
- const L=last&&(!qm||last.mid===qm)&&(!qG||(tournaments.find(t=>t.id===last.tid)||{}).giaiId===qG)?last:null;
+function render(){const F=!!(screen&&screen.force),c=F?null:state,vm=F?[]:visMatches(),qm=+Q.get('m')||0; // admin chủ động chiếu thì ưu tiên hơn trận đang mở
+ const L=!F&&last&&(!qm||last.mid===qm)&&(!qG||(tournaments.find(t=>t.id===last.tid)||{}).giaiId===qG)?last:null;
  const grid=!c&&vm.length>1;
- if(c)viewT=null;
+ if(c||F)viewT=null; // admin chiếu gì thì thắng cả sơ đồ người xem tự mở
  const vt=!c&&!grid&&viewT?tournaments.find(t=>t.id===viewT):null;
  const scr=!c&&!grid&&!L&&!vt?screen:null, st=scr?tournaments.find(t=>t.id===scr.tid):null;
  const sg=!c&&!grid&&!L&&!vt&&screen&&screen.kind==='summary'?giai.find(g=>g.id===screen.gid):null;
