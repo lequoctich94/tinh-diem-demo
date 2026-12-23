@@ -31,15 +31,23 @@ const uid = () => { let n = Date.now(); if (n <= lastId) n = lastId + 1; return 
   delete db.current;
   db.matches.forEach(m => { m.mid = m.mid || uid(); if (m.tid && !m.gid) { const t = db.tournaments.find(t => t.id === m.tid); if (t) m.gid = t.giaiId; } });
 }
-const save = () => fs.writeFileSync(DATA, JSON.stringify(db, null, 2));
+// Số thứ tự ngắn (no) cho giải / nội dung / trận, để làm link gọn: /bangdiem/3, /tran/12, /ketqua/1
+function ensureNo() {
+  for (const [arr, rev] of [[db.giai, true], [db.tournaments, false], [db.history, true]]) {
+    let mx = arr.reduce((m, x) => Math.max(m, x.no || 0), 0);
+    (rev ? [...arr].reverse() : arr).forEach(x => { if (!x.no) x.no = ++mx; });
+  }
+}
+const save = () => { ensureNo(); fs.writeFileSync(DATA, JSON.stringify(db, null, 2)); };
+ensureNo();
 
 // mỗi phần tử db.matches: {mid, blue, red, sb, sr, round, rounds, roundSec, phase, running, endsAt, remainMs}
 // phase: 'ready' (chưa đấu) | 'live' | 'locked' (đã chốt hiệp)
 function remaining(c) { return c.running ? Math.max(0, c.endsAt - Date.now()) : c.remainMs; }
 function settle(c) { if (c && c.running && Date.now() >= c.endsAt) { c.running = false; c.remainMs = 0; c.phase = 'locked'; } }
 
-// Ẩn điểm từng giám khảo chưa chốt (chỉ để lại ghế nào đã nộp)
-const pubT = t => t.entries ? { ...t, entries: t.entries.map(e => e.jscores ? { ...e, jscores: undefined, jseats: Object.keys(e.jscores).map(Number) } : e) } : t;
+// Điểm từng giám khảo hiện ngay lên bảng điểm khi nộp (jscores: {ghế: điểm}); jseats = ghế đã nộp
+const pubT = t => t.entries ? { ...t, entries: t.entries.map(e => e.jscores ? { ...e, jseats: Object.keys(e.jscores).map(Number) } : e) } : t;
 // Phiên bản code: đổi khi sửa file -> các trang đang mở tự tải lại
 let verCache = 0, verAt = 0;
 function codeVer() {
@@ -194,6 +202,7 @@ function judgePerf(a) {
   if (a.score === '' || a.score == null || !isFinite(sc) || sc < 0 || sc > t.maxScore) return { err: `Điểm phải từ 0 đến ${t.maxScore}` };
   e.jscores = e.jscores || {}; e.jscores[seat] = Math.round(sc * 100) / 100;
   const got = Object.keys(e.jscores).length;
+  db.screen = { kind: 'entry', tid: t.id, eid: e.id }; db.last = null; // tự chiếu thí sinh đang được chấm lên bảng điểm
   if (got >= t.judges) {
     e.scores = Array.from({ length: t.judges }, (_, i) => e.jscores[i + 1]);
     e.total = calcTotal(t.method, e.scores); e.soon = false;
@@ -349,8 +358,8 @@ http.createServer((req, res) => {
     return res.end(JSON.stringify(t ? pubT(t) : {}));
   }
   if (url === '/api/match') {
-    const id = +new URL(req.url, 'http://x').searchParams.get('id');
-    const m = db.history.find(h => h.id === id);
+    const q = new URL(req.url, 'http://x').searchParams, id = +q.get('id'), no = +q.get('no');
+    const m = db.history.find(h => id ? h.id === id : no && h.no === no);
     res.writeHead(m ? 200 : 404, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify(m || {}));
   }
@@ -379,6 +388,10 @@ http.createServer((req, res) => {
     return;
   }
   if (url === '/referee') { res.writeHead(301, { Location: '/admin' }); return res.end(); } // link cũ
+  // Link gọn: /bangdiem (màn chiếu) · /bangdiem/3 (nội dung số 3) · /bangdiem/3/2 (thí sinh thứ 2) · /tran/12 · /ketqua · /ketqua/1 (giải số 1)
+  const sm = url.replace(/\/+$/, '').match(/^\/(bangdiem|tran|ketqua)(?:\/(\d+))?(?:\/(\d+))?$/);
+  if (sm) { const f = { bangdiem: sm[2] ? 'bracket.html' : 'display.html', tran: 'match.html', ketqua: 'history.html' }[sm[1]];
+    res.writeHead(200, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' }); return fs.createReadStream(path.join(PUB, f)).pipe(res); }
   const map = { '/': 'display.html', '/display': 'display.html', '/admin': 'admin.html', '/history': 'history.html', '/match': 'match.html', '/bracket': 'bracket.html', '/gk': 'gk.html' };
   const f = path.join(PUB, map[url] || url);
   if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('404'); }

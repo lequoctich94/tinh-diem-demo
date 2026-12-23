@@ -13,15 +13,16 @@ h2{color:#fbbf24;margin:6px 0}a{color:#93c5fd;text-decoration:none}.t{color:#94a
 <div style="color:#fbbf24;font-weight:800">🥋 CLB VOVINAM HOÀI ÂN</div><a href="/history">← Kết quả giải</a> · <a href="/">Bảng điểm</a><h2 id="n">Đang tải…</h2><div class="t" id="s"></div><button onclick="share()" style="background:#2563eb;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin-top:6px">Chia sẻ</button><div id="c"></div><div class="cols" id="b"></div>
 <p class="t">Trang tự cập nhật khi có kết quả mới.</p>
 <script src="/common.js"></script><script>
-const id=+new URLSearchParams(location.search).get('id');
+const qs=new URLSearchParams(location.search),pm=location.pathname.match(/^\/bangdiem\/(\d+)(?:\/(\d+))?/);
+const id=+qs.get('id'),tno=pm?+pm[1]:0,eno=pm&&pm[2]?+pm[2]:0;
 function share(){const u=location.href;if(navigator.share)navigator.share({title:document.title,url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>alert('Đã chép link'),()=>prompt('Chép link:',u))}
-const eid=+new URLSearchParams(location.search).get('e')||null;
+const eid=+qs.get('e')||null;
 function perfHTML(t){
- const one=eid?(t.entries||[]).find(e=>e.id===eid):null;
+ const one=eid?(t.entries||[]).find(e=>e.id===eid):eno?(t.entries||[])[eno-1]:null;
  return (one?entryHTML(t,one):'')+`<h3 class="sec">Bảng xếp hạng</h3>`+rankingHTML(t)+
   `<h3 class="sec">Điểm chi tiết theo thứ tự thi</h3><table class="rk"><tr><th>#</th><th class="l">Thí sinh</th>${Array.from({length:t.judges},(_,i)=>`<th>GK${i+1}</th>`).join('')}<th>Tổng</th></tr>`+
   (t.entries||[]).map((e,i)=>`<tr><td>${i+1}</td><td class="l">${escH(e.name)}<small>${subOf(e)?' · '+escH(subOf(e)):''}</small></td>${Array.from({length:t.judges},(_,j)=>`<td>${e.scores?e.scores[j]:'–'}</td>`).join('')}<td><b>${e.total!=null?e.total:'–'}</b></td></tr>`).join('')+`</table>`}
-function render(){const t=tournaments.find(t=>t.id===id);
+function render(){const t=tournaments.find(t=>id?t.id===id:t.no===tno);
  if(!t){document.getElementById('n').textContent=tournaments.length?'Không tìm thấy giải.':'Đang tải…';return}
  document.title=titleOf(t);document.getElementById('n').textContent=titleOf(t)+(t.weight&&t.weight!==t.name?' · '+t.weight:'');
  if(t.type!=='doikhang'){

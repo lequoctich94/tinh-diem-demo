@@ -53,7 +53,7 @@ function matchesHTML(h){
   `<div class="card" style="overflow-x:auto"><table><tr><th>Trận</th><th>Vòng</th><th>Góc xanh</th><th>Tỉ số</th><th>Góc đỏ</th><th>Kết quả</th><th></th></tr>`+
   ms.map(m=>`<tr class="${m.stage==='Chung kết'?'fin':''}"><td>${m.matchNo||'-'}</td><td>${esc(m.stage)}</td><td class="b">${esc(m.blue)}</td><td><b>${m.sb} : ${m.sr}</b></td><td class="r">${esc(m.red)}</td>
   <td>${m.winner==='hoa'?'Hòa':'<b style="color:#4ade80">Thắng</b> '+esc(win(m))+'<br><span class="t">Thua '+esc(m.winner==='blue'?m.red:m.blue)+'</span>'}${m.extra?'<br><span class="t">(hiệp phụ)</span>':''}${m.tiebreak?'<br><span class="t">(xử thắng)</span>':''}</td>
-  <td style="white-space:nowrap"><a href="/match?id=${m.id}">Chi tiết</a> <button class="btn ghost" onclick="share('/match?id=${m.id}',${J(m.blue+' vs '+m.red)})">Chia sẻ</button></td></tr>`).join('')+`</table></div>`}
+  <td style="white-space:nowrap"><a href="/tran/${m.no}">Chi tiết</a> <button class="btn ghost" onclick="share('/tran/${m.no}',${J(m.blue+' vs '+m.red)})">Chia sẻ</button></td></tr>`).join('')+`</table></div>`}
 function perfHTML(t){
  return `<div style="margin-top:8px">${rankingHTML(t)}</div><div class="t" style="margin-top:6px">${t.judges} giám khảo · thang ${t.maxScore} · ${esc(METHOD_TXT[t.method]||'')}</div>
  <div class="card" style="overflow-x:auto"><table class="rk"><tr><th>#</th><th class="l">Thí sinh</th>${Array.from({length:t.judges},(_,i)=>`<th>GK${i+1}</th>`).join('')}<th>Tổng</th></tr>`+
@@ -61,18 +61,19 @@ function perfHTML(t){
 function contentHTML(t,hist){
  const isDK=t.type==='doikhang';
  return `<div class="ch"><h3><span class="tag">${esc(TYPE_TXT[t.type]||'')}</span>${esc(t.name)}</h3>
-  <a class="btn ghost" href="/bracket?id=${t.id}">${isDK?'Sơ đồ':'Chi tiết'}</a>
-  <button class="btn" onclick="share('/bracket?id=${t.id}',${J(titleOf(t))})">Chia sẻ</button>
+  <a class="btn ghost" href="/bangdiem/${t.no}">${isDK?'Sơ đồ':'Chi tiết'}</a>
+  <button class="btn" onclick="share('/bangdiem/${t.no}',${J(titleOf(t))})">Chia sẻ</button>
   <button class="btn del" onclick="delContent(${t.id},${J(t.name)})">Xoá</button></div>`+(isDK?matchesHTML(hist.filter(m=>m.tid===t.id)):perfHTML(t))}
-const params=new URLSearchParams(location.search),qg=+params.get('g')||null,qt=params.get('t');
+const params=new URLSearchParams(location.search),pk=location.pathname.match(/^\/ketqua\/(\d+)/),qgn=pk?+pk[1]:0,qg0=+params.get('g')||null,qt=params.get('t');
+let qg=qg0||qgn||null;
 function load(){Promise.all([fetch('/api/data').then(r=>r.json()),fetch('/api/history').then(r=>r.json())]).then(([data,hist])=>{
  giai=data.giai;const contents=data.contents,ids=new Set(contents.map(t=>t.id));
  if(qg||qt)document.getElementById('all').style.display='';
  let out='';
- data.giai.filter(g=>!qg||g.id===qg).forEach(g=>{
+ data.giai.filter(g=>!qg||(qg0?g.id===qg0:g.no===qgn)).forEach(g=>{
   if(qt)return;
   const cs=contents.filter(t=>t.giaiId===g.id);
-  out+=`<div class="gh"><h2>${esc(g.name)}</h2><button class="btn" onclick="share('/history?g=${g.id}',${J(g.name)})">Chia sẻ giải</button><button class="btn del" onclick="delGiai(${g.id},${J(g.name)})">Xoá giải</button></div>`+
+  out+=`<div class="gh"><h2>${esc(g.name)}</h2><button class="btn" onclick="share('/ketqua/${g.no}',${J(g.name)})">Chia sẻ giải</button><button class="btn del" onclick="delGiai(${g.id},${J(g.name)})">Xoá giải</button></div>`+
    (cs.length?cs.map(t=>contentHTML(t,hist)).join(''):'<p class="t">Giải chưa có nội dung.</p>')});
  // trận cũ không thuộc sơ đồ nào (giao hữu / dữ liệu cũ)
  if(!qg){

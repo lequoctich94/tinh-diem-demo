@@ -11,7 +11,8 @@ button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:8px 14px
 <script>
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function share(){const u=location.href;navigator.share?navigator.share({title:document.title,url:u}).catch(()=>{}):navigator.clipboard.writeText(u).then(()=>alert('Đã chép link'),()=>prompt('Chép link:',u))}
-fetch('/api/match'+location.search).then(r=>r.ok?r.json():null).then(m=>{
+const pm=location.pathname.match(/^\/tran\/(\d+)/);
+fetch('/api/match'+(pm?'?no='+pm[1]:location.search)).then(r=>r.ok?r.json():null).then(m=>{
  const el=document.getElementById('m');if(!m){el.textContent='Không tìm thấy trận.';return}
  document.title=m.blue+' vs '+m.red;
  const rs={};(m.log||[]).forEach(e=>{const x=rs[e.round]=rs[e.round]||{blue:0,red:0};x[e.side]+=e.delta});

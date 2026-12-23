@@ -96,13 +96,13 @@ summary{cursor:pointer;color:var(--dim);margin:14px 0;font-weight:600}summary:ho
 <!-- Nội dung đối kháng -->
 <div id="tview" class="hide"><button onclick="selT(null)">← Về giải</button>
 <h2 id="tv_name"></h2><div id="tv_note"></div><div id="tv_cfg" class="card"></div><div id="tv_champ"></div><div id="tv_body"></div>
-<div class="g"><button class="main" id="bShare" onclick="shareT()">Chiếu sơ đồ lên màn hình</button><button onclick="copyLink('/bracket?id='+sel)">Chép link</button></div>
+<div class="g"><button class="main" id="bShare" onclick="shareT()">Chiếu sơ đồ lên màn hình</button><button onclick="copyLink(curLink())">Chép link</button></div>
 <p class="dim" id="shNote" style="text-align:center;font-size:13px"></p></div>
 
 <!-- Nội dung quyền / võ nhạc -->
 <div id="pview" class="hide"><button onclick="selT(null)">← Về giải</button>
 <h2 id="pv_name"></h2><div class="dim" id="pv_cfg" style="text-align:center;font-size:13px"></div>
-<div class="g" style="margin:8px 0"><button id="bRank" onclick="toggleShow('ranking')"></button><button onclick="copyLink('/bracket?id='+sel)">Chép link</button></div>
+<div class="g" style="margin:8px 0"><button id="bRank" onclick="toggleShow('ranking')"></button><button onclick="copyLink(curLink())">Chép link</button></div>
 <div id="pv_body"></div>
 <h3>Bảng xếp hạng</h3><div id="pv_rank"></div></div>
 
@@ -139,6 +139,7 @@ async function send(a){if(a.mid==null&&selMid)a.mid=selMid;const r=await fetch('
  else if((a.type==='play'||a.type==='new')&&r.ok){const m=+r.headers.get('x-mid');if(m){selMid=m;state=pick();render();scrollTo(0,0)}}
  else if(r.status===409&&t!=='HOA')alert(t);
  return t}
+function curLink(){const t=tournaments.find(t=>t.id===sel);return t&&t.no?'/bangdiem/'+t.no:'/bracket?id='+sel}
 function copyLink(u){u=location.origin+u;
  if(navigator.share)navigator.share({title:'CLB Vovinam Hoài Ân',url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>alert('Đã chép link: '+u),()=>prompt('Chép link:',u))}
 async function finish(w,draw){const t=await send({type:'finish',winner:w||undefined,draw:draw||undefined});if(t==='HOA'){$('tie').classList.remove('hide');$('bDraw').style.display=state&&state.tid?'none':'';$('tieB').textContent=state.blue+' thắng';$('tieR').textContent=state.red+' thắng'}else $('tie').classList.add('hide')}
@@ -214,7 +215,7 @@ function renderP(t){
    ${e.scores&&!open?`<div class="dim" style="font-size:13px;margin-top:4px">GK: ${e.scores.join(' · ')}</div>`:''}
    <div class="g" style="margin-top:8px"><button class="main sm" onclick="openScore(${e.id})">${open?'Đóng':e.total!=null?'Sửa điểm':'Chấm điểm'}</button>
    <button class="${on?'bad':'go'} sm" onclick="toggleShow('entry',${e.id})">${on?'✔ Đang chiếu — Tắt':'Chiếu'}</button>
-   <button class="sm" onclick="copyLink('/bracket?id=${t.id}&e=${e.id}')">🔗</button></div>
+   <button class="sm" onclick="copyLink('/bangdiem/${t.no}/${i+1}')">🔗</button></div>
    <div class="g" style="margin-top:6px"><button class="${e.soon?'bad':'main'} sm" onclick="send({type:'soon',tid:${t.id},eid:${e.id}})">${e.soon?'✔ Sắp diễn ra — bỏ':'📣 Sắp diễn ra (giám khảo chấm)'}</button></div>
    ${e.jseats&&e.jseats.length?`<div class="dim" style="font-size:13px;margin-top:4px">GK đã nộp điểm: ${e.jseats.sort((a,b)=>a-b).join(', ')} (${e.jseats.length}/${t.judges})</div>`:''}
    ${open?`<div class="jg">${Array.from({length:t.judges},(_,k)=>`<div><label style="font-size:11px">GK${k+1}</label><input id="j${k}" type="number" inputmode="decimal" step="0.1" min="0" max="${t.maxScore}" value="${e.scores?e.scores[k]:''}" oninput="prevScore()"></div>`).join('')}</div>

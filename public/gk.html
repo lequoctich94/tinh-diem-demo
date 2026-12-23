@@ -42,6 +42,23 @@ input{background:#fff;color:#0f172a;padding:14px;width:100%;user-select:text;-we
 @media (orientation:landscape) and (max-height:520px){
  body{gap:4px}.brand{display:none}#pad{flex-direction:row;min-height:0;align-items:center;gap:8px}.side{flex:1;min-width:0}#time{font-size:34px}#top .tr{gap:12px}#sc{font-size:20px}
  .btns{grid-template-columns:repeat(5,minmax(0,1fr))}.btns button{font-size:clamp(16px,4vw,28px)}}
+/* màn hình PC: nội dung căn giữa, vừa 1 màn hình, hai góc đứng cạnh nhau và lấp đầy chiều cao */
+@media (min-width:900px) and (min-height:521px){
+ html{background:linear-gradient(180deg,#f8fafc,#e2e8f0) fixed;min-height:100%}
+ body{max-width:1100px;width:calc(100% - 40px);margin:16px auto;height:calc(100dvh - 32px);min-height:0;overflow-y:auto;gap:16px;padding:20px 28px 24px;background:#ffffff80;border:2px solid #cbd5e1;border-radius:24px;scrollbar-width:none}
+ .brand{padding:0;font-size:13px}
+ #who{min-height:44px}#whoN{font-size:20px;padding:8px 18px}#whoT{font-size:14px}
+ #main{min-height:0;gap:16px}
+ #top{padding:10px 16px 12px;border-radius:18px}#info{font-size:14px}#top .tr{gap:28px}#time{font-size:72px}#sc{font-size:40px}
+ #state{font-size:14px}
+ #ctl button{padding:16px 6px;font-size:16px}#ctl .more{flex:0 0 64px}
+ #pad{flex-direction:row;min-height:300px;align-items:center;gap:28px}
+ .side{flex:1;min-width:0;padding:12px 12px 14px;border-radius:22px}
+ .side .n{font-size:22px;padding:4px 8px 10px}.side .n b{font-size:40px;padding:2px 18px;min-width:70px;border-radius:14px}
+ .btns{gap:14px}
+ .btns button{aspect-ratio:auto;height:clamp(90px,22vh,170px);font-size:clamp(28px,5vh,52px);border-radius:18px}
+ #sheet .p{max-width:560px;width:100%;margin:0 auto}}
+.ic{width:20px;height:20px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 /* thông báo */
 #toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);background:#16a34a;color:#fff;font-weight:800;padding:10px 18px;border-radius:999px;box-shadow:0 6px 24px #0006;opacity:0;transition:opacity .2s;pointer-events:none;z-index:30;max-width:92vw;text-align:center}
 #toast.sh{opacity:1}#toast.sent{background:#2563eb}
@@ -63,7 +80,7 @@ input{background:#fff;color:#0f172a;padding:14px;width:100%;user-select:text;-we
 <div id="brand" class="brand">🥋 CLB VOVINAM HOÀI ÂN · GIÁM KHẢO</div>
 <div id="who" class="hide">
  <div class="l"><span id="whoN"></span><span id="whoT" class="dim"></span></div>
- <div class="r"><button id="backB" class="hide" onclick="goList()" aria-label="Về danh sách">←</button><button class="x" onclick="logout()" aria-label="Đăng xuất">⏻</button></div></div>
+ <div class="r"><button id="backB" class="hide" onclick="goList()" aria-label="Về danh sách">←</button><button class="x" onclick="logout()" aria-label="Đăng xuất"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button></div></div>
 <div id="toast"></div>
 
 <div id="setup" class="card hide">
@@ -85,7 +102,7 @@ input{background:#fff;color:#0f172a;padding:14px;width:100%;user-select:text;-we
  <div id="ctl" class="hide">
   <button id="cPause" onclick="ctl('pause')" style="background:#f59e0b">⏸ Dừng</button><button id="cLock" onclick="ctl('lock')" style="background:#dc2626">⏹ Chốt hiệp</button>
   <button id="cExtra" onclick="ctl('extra')" style="background:#7c3aed">⏱ Phụ</button><button id="cFin" onclick="ctl('finish')" style="background:#2563eb">✔ Kết thúc</button>
-  <button class="more" onclick="openSheet()" aria-label="Thêm">⚙</button></div>
+  <button class="more" onclick="openSheet()" aria-label="Thêm"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
  <div id="pad">
   <div class="side b"><div class="n"><span id="bn">Góc xanh</span><b id="bsc">0</b></div><div class="btns"><button class="neg" onclick="press('blue',-2)">−2</button><button class="neg" onclick="press('blue',-1)">−1</button><button onclick="press('blue',1)">+1</button><button onclick="press('blue',2)">+2</button><button onclick="press('blue',3)">+3</button></div></div>
   <div class="side r"><div class="n"><span id="rn">Góc đỏ</span><b id="rsc">0</b></div><div class="btns"><button class="neg" onclick="press('red',-2)">−2</button><button class="neg" onclick="press('red',-1)">−1</button><button onclick="press('red',1)">+1</button><button onclick="press('red',2)">+2</button><button onclick="press('red',3)">+3</button></div></div>

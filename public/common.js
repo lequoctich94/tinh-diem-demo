@@ -66,9 +66,9 @@ function rankingHTML(t) {
 }
 // Thẻ điểm 1 thí sinh: điểm từng giám khảo (gạch mờ điểm bị bỏ nếu tính "bỏ cao nhất/thấp nhất") + tổng
 function entryHTML(t, e) {
-  const sc = e.scores; let lo = -1, hi = -1;
+  const sc = e.scores, js = e.jscores || {}; let lo = -1, hi = -1; // chưa đủ giám khảo: hiện dần điểm từng GK đã nộp
   if (sc && t.method === 'trim' && sc.length >= 3) { lo = sc.indexOf(Math.min(...sc)); hi = sc.lastIndexOf(Math.max(...sc)); if (hi === lo) hi = sc.length - 1; }
-  const chips = Array.from({ length: t.judges }, (_, i) => `<span class="jc ${i === lo || i === hi ? 'drop' : ''}"><i>GK${i + 1}</i>${sc ? sc[i] : '–'}</span>`).join('');
+  const chips = Array.from({ length: t.judges }, (_, i) => { const v = sc ? sc[i] : js[i + 1]; return `<span class="jc ${i === lo || i === hi ? 'drop' : ''}"><i>GK${i + 1}</i>${v != null ? v : '–'}</span>`; }).join('');
   return `<div class="ec"><div class="ek">${escH(t.name)}</div><div class="en">${escH(e.name)}</div>
     <div class="eu">${escH(subOf(e))}</div>
     <div class="ej">${chips}</div><div class="et">${e.total != null ? e.total : '…'}</div><div class="em">${escH(METHOD_TXT[t.method] || '')}</div></div>`;
